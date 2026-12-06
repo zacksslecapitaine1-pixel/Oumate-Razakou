@@ -253,3 +253,11 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 .footer a:hover{color:var(--gold)}
 
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}html{scroll-behavior:auto}.reveal{opacity:1;transform:none}}
+
+/* Fenêtre « Crédits » */
+.credits{max-width:min(560px,92vw);padding:26px 28px;border-radius:20px;border:1px solid rgba(226,194,117,.4);background:linear-gradient(160deg,#0B1F3A,#071428);color:#e9edf5;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.credits::backdrop{background:rgba(3,10,22,.65);backdrop-filter:blur(4px)}
+.credits h3{font-family:'Cormorant Garamond',serif;font-size:1.6rem;margin:0 0 8px;color:#e2c275}
+.credits p,.credits li{font-size:.9rem;line-height:1.55;color:rgba(222,230,244,.85)}
+.credits ul{padding-left:18px;margin:10px 0 18px}
+.credits a{color:#e2c275;text-decoration:underline}

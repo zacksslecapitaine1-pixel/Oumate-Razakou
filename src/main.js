@@ -171,14 +171,18 @@ async function openWorld() {
   }
   opening = false;
 }
-function closeWorld() {
+function closeWorld(target) {
   if (world) { world.destroy(); world = null; }
   const root = $('#world-root'); root.hidden = true; root.innerHTML = '';
   document.documentElement.classList.remove('in-world'); document.body.style.overflow = ''; if (lenis) lenis.start();
   heroApi && ScrollTrigger.refresh();
+  if (typeof target === 'string' && target[0] === '#') setTimeout(() => { const el = document.querySelector(target); if (!el) return; if (lenis) lenis.scrollTo(el, { offset: -30, duration: 1.4 }); else el.scrollIntoView({ behavior: 'smooth' }); }, 120);
 }
 $$('[data-open-world]').forEach((b) => b.addEventListener('click', openWorld));
 $('#open-world').addEventListener('click', openWorld);
 if (new URLSearchParams(location.search).get('world') === '1' || location.hash === '#monde') { start(); openWorld(); }
 
 addEventListener('load', () => ScrollTrigger.refresh());
+
+/* ---------- Crédits ---------- */
+{ const dlg = document.getElementById('credits'), a = document.getElementById('credits-link'); if (dlg && a) a.addEventListener('click', (e) => { e.preventDefault(); dlg.showModal(); }); if (dlg) dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); }
