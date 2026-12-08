@@ -157,8 +157,9 @@ async function loadGlbCar({ lite, color, url }) {
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 5.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sh), transparent: true, depthWrite: false })); blob.rotation.x = -Math.PI / 2; blob.position.set(0, 0.025, 0.2); blob.renderOrder = 1; root.add(blob);
 
   // conducteur (assis au centre, comme sur le modèle) — remplacé par le personnage définitif à l'étape 2
-  const driver = createCharacter({ seated: true }); driver.root.scale.setScalar(0.8); driver.root.position.set(0, 0.34, 0.02); driver.root.visible = false; driver.root.userData.hide = true; root.add(driver.root);
-  driver.arms[-1].sh.rotation.x = -1.15; driver.arms[1].sh.rotation.x = -1.15; driver.arms[-1].el.rotation.x = -0.35; driver.arms[1].el.rotation.x = -0.35;
+  const driver = createCharacter({ seated: true, lite }); driver.root.scale.setScalar(0.74); driver.root.position.set(0, -0.235, 0.26); driver.root.visible = false; root.add(driver.root);
+  driver.torso.rotation.x = 0.12; driver.head.rotation.x = -0.1;
+  for (const k of [-1, 1]) { driver.legs[k].hip.rotation.x = -1.25; driver.legs[k].kn.rotation.x = 1.2; driver.legs[k].foot.rotation.x = -0.05; driver.arms[k].sh.rotation.x = -0.95; driver.arms[k].sh.rotation.z = k * 0.1; driver.arms[k].el.rotation.x = -0.6; }
 
   let dashT = 0;
   return {
@@ -170,7 +171,7 @@ async function loadGlbCar({ lite, color, url }) {
       tail.emissiveIntensity = braking ? 3.2 : 0.5 + night * 1.1; head.emissiveIntensity = 0.35 + night * 2.6;
       dashT += dt; if (dash && dashT > 0.1) { dashT = 0; const kmh = Math.abs(speed) * 3.6; dash.draw(kmh, Math.min(1, 0.18 + kmh / 190), 0.78, 0.42); }
     },
-    setDriverVisible() { driver.root.visible = false; },   // le conducteur reviendra avec le nouveau personnage
+    setDriverVisible(v) { driver.root.visible = !!v; },
     setInterior(on) { glass.opacity = on ? 0.08 : 0.34; },
   };
 }

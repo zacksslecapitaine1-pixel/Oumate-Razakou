@@ -83,7 +83,7 @@ export async function startWorld(root, opts = {}) {
   const updateEnv = () => { try { pmrem = pmrem || new THREE.PMREMGenerator(renderer); const old = envRT; envRT = pmrem.fromScene(envScene, 0.02, 1, 2000); scene.environment = envRT.texture; scene.environmentIntensity = 0.72; if (old) old.dispose(); } catch (e) { console.warn('env', e); } };
 
   /* ----- personnage et voiture ----- */
-  const char = createCharacter(); scene.add(char.root);
+  const char = createCharacter({ lite }); scene.add(char.root);
   const car = await createCar({ lite }); scene.add(car.root); car.setDriverVisible(false);
   const traffic = createTraffic({ lite, onHonk: (x, z) => audio.beepAt(x, z) }); scene.add(traffic.group);
   // faisceaux des phares (la nuit)
@@ -384,7 +384,7 @@ export async function startWorld(root, opts = {}) {
   renderer.compile(scene, camera);
   renderer.setAnimationLoop(frame);
   root.classList.add('ready');
-  if (q.get('debug') === '1') window.__world = { P, K, cam, scene, camera, renderer, hud, audio, start, setTime, car, post, setFree: (p, l, fov, near) => { freeCam = p ? { p: new THREE.Vector3(...p), l: new THREE.Vector3(...l), fov, near } : null; }, setCam: (n) => { camMode = n; cam.init = false; car.setDriverVisible(n !== 2); car.setInterior(n === 2); }, get mode() { return mode; }, enterCar, exitCar, discovered, coins, LM, traffic };
+  if (q.get('debug') === '1') window.__world = { P, K, cam, scene, camera, renderer, hud, audio, start, setTime, car, post, char, setFree: (p, l, fov, near) => { freeCam = p ? { p: new THREE.Vector3(...p), l: new THREE.Vector3(...l), fov, near } : null; }, setCam: (n) => { camMode = n; cam.init = false; car.setDriverVisible(n !== 2); car.setInterior(n === 2); }, get mode() { return mode; }, enterCar, exitCar, discovered, coins, LM, traffic };
 
   return {
     destroy() {

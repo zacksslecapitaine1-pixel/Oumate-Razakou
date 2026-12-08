@@ -46,6 +46,44 @@ try:
         if 'spawn' in want or 'all' in want:
             pg.wait_for_timeout(2500); shot('10-spawn')
             print(json.dumps(pg.evaluate('({calls: __world.renderer.info.render.calls, tris: __world.renderer.info.render.triangles, geos: __world.renderer.info.memory.geometries})')))
+        if 'char' in want:
+            pg.add_style_tag(content='.w-hud,.w-bottom,.w-keys,.w-help,.w-chip,.w-btn,.w-card,#w-minimap,canvas.w-mini{display:none!important}')
+            pg.set_viewport_size({'width': 1000, 'height': 1000}); pg.wait_for_timeout(800)
+            pg.evaluate("(()=>{const w=__world; w.P.x=60; w.P.z=215; w.P.vx=w.P.vz=0; w.P.face=0;})()")
+            pg.wait_for_timeout(2500)
+            pg.evaluate("(()=>{const c=__world.char; c.pose=()=>{}; c.head.rotation.set(0,0,0); c.torso.rotation.set(0,0,0); c.torso.scale.set(1,1,1);})()")
+            print('CHAR build ms', pg.evaluate('__world.char.buildMs'), 'tris', pg.evaluate('__world.renderer.info.render.triangles'))
+            CJS = "(a)=>{const w=__world; const r=w.char.root; r.updateMatrixWorld(true); const V=(c)=>{const v=w.camera.position.clone().set(c[0],c[1],c[2]); r.localToWorld(v); return [v.x,v.y,v.z];}; w.setFree(V(a.p),V(a.l),a.fov,0.05); return 1;}"
+            views = {
+              '59-char-full': ([0, 0.95, 6.5], [0, 0.88, 0], 28), '60-char-front': ([0, 1.0, 3.6], [0, 0.92, 0], 28), '61-char-34': ([2.4, 1.2, 2.6], [0, 0.9, 0], 28), '62-char-side': ([3.6, 1.0, 0], [0, 0.92, 0], 28),
+              '63-char-back': ([0, 1.2, -3.6], [0, 0.95, 0], 28), '64-char-face': ([0.0, 1.68, 1.0], [0, 1.62, 0], 24), '65-char-face34': ([0.8, 1.7, 0.85], [0, 1.62, 0], 24),
+              '66-char-torso': ([0, 1.25, 1.5], [0, 1.2, 0], 30), '67-char-feet': ([0.9, 0.35, 1.2], [0, 0.12, 0], 30), '68-char-hand': ([1.0, 1.0, 0.7], [0.25, 0.95, 0], 22)}
+            for k, (pp, ll, f) in views.items():
+                pg.evaluate(CJS, {'p': pp, 'l': ll, 'fov': f}); pg.wait_for_timeout(1400); shot(k)
+            pg.evaluate('__world.setFree(null)')
+        if 'charwalk' in want:
+            pg.add_style_tag(content='.w-hud,.w-bottom,.w-keys,.w-help,.w-chip,.w-btn,.w-card,#w-minimap,canvas.w-mini{display:none!important}')
+            pg.set_viewport_size({'width': 1000, 'height': 1000}); pg.wait_for_timeout(800)
+            pg.evaluate("(()=>{const w=__world; w.P.x=60; w.P.z=215; w.P.vx=w.P.vz=0; w.P.face=0;})()")
+            pg.wait_for_timeout(2500)
+            CJS = "(a)=>{const w=__world; const r=w.char.root; r.updateMatrixWorld(true); const V=(c)=>{const v=w.camera.position.clone().set(c[0],c[1],c[2]); r.localToWorld(v); return [v.x,v.y,v.z];}; w.setFree(V(a.p),V(a.l),a.fov,0.05); return 1;}"
+            POSE = "(a)=>{const c=__world.char; c.pose=()=>{}; if(!c._p){c._p=c.constructor;} return 1;}"
+            def pose(speed, run, grounded=True, vy=0, steps=37):
+                pg.evaluate("(a)=>{const c=__world.char; c.__real=c.__real||c.pose; for(let i=0;i<a.n;i++) c.__real({dt:0.016,speed:a.s,run:a.r,grounded:a.g,vy:a.v,onStep(){}}); c.pose=()=>{};}", {'n': steps, 's': speed, 'r': run, 'g': grounded, 'v': vy})
+            for name, args in [('70-run-side', (9, True)), ('71-walk-side', (3, False)), ('72-jump-side', (6, False, False, 4, 3))]:
+                pg.evaluate("(()=>{const c=__world.char; if(c.__real) c.pose=c.__real;})()")
+                pose(*args)
+                pg.evaluate(CJS, {'p': [4.2, 1.0, 0.4], 'l': [0, 0.9, 0], 'fov': 30}); pg.wait_for_timeout(900); shot(name)
+                pg.evaluate(CJS, {'p': [2.8, 1.3, 3.2], 'l': [0, 0.9, 0], 'fov': 30}); pg.wait_for_timeout(900); shot(name.replace('side', '34'))
+            pg.evaluate('__world.setFree(null)')
+        if 'driver' in want:
+            pg.add_style_tag(content='.w-hud,.w-bottom,.w-keys,.w-help,.w-chip,.w-btn,.w-card,#w-minimap,canvas.w-mini{display:none!important}')
+            pg.set_viewport_size({'width': 1100, 'height': 800}); pg.wait_for_timeout(800)
+            pg.evaluate("(()=>{const w=__world; w.car.setDriverVisible(true); w.car.root.traverse(o=>{ if(o.isMesh && /^Body(Roof|Door|Windshield|Windows|Rear|Hood|Side|Mirror)/.test(o.name||'')) o.visible=false; });})()")
+            CJS = "(a)=>{const w=__world; const r=w.car.root; r.updateMatrixWorld(true); const V=(c)=>{const v=w.camera.position.clone().set(c[0],c[1],c[2]); r.localToWorld(v); return [v.x,v.y,v.z];}; w.setFree(V(a.p),V(a.l),a.fov,0.05); return 1;}"
+            for k, (pp, ll, f) in {'80-driver-side': ([4.5, 1.0, 0.3], [0, 0.75, 0.3], 34), '81-driver-34': ([2.6, 1.6, 2.4], [0, 0.8, 0.3], 36), '82-driver-top': ([0.2, 3.6, 0.5], [0, 0.6, 0.5], 40)}.items():
+                pg.evaluate(CJS, {'p': pp, 'l': ll, 'fov': f}); pg.wait_for_timeout(1500); shot(k)
+            pg.evaluate('__world.setFree(null)')
         if 'carview' in want:
             JS = '''(a)=>{const w=__world; const car=w.car.root; car.updateMatrixWorld(true); const V=(c)=>{const v=w.camera.position.clone().set(c[0],c[1],c[2]); car.localToWorld(v); return [v.x,v.y,v.z];}; w.setFree(V(a.p),V(a.l),a.fov); return 1;}'''
             views = {'50-car-side': ([4.2, 0.9, 0.2], [0, 0.55, 0.2], 38), '51-car-front34': ([3.4, 1.25, 4.9], [0, 0.5, 0.4], 42), '52-car-rear34': ([-3.4, 1.3, -5.2], [0, 0.5, -0.2], 42),
