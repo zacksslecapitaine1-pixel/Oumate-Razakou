@@ -15,6 +15,7 @@ import { SLOTS, buildLandmarks } from './landmarks.js';
 import { createAudio } from './audio.js';
 import { createHud } from './ui.js';
 import { buildCoins, buildBoats, buildGulls, buildFireflies, buildLampGlow, createTraffic } from './extras.js';
+import { createCine, STUDIO } from './cine.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const smooth = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
@@ -24,6 +25,7 @@ const WP = {
   sunset: { ...PRESETS.sunset, sunDir: [-0.66, 0.27, 0.7], sunI: 3.4, hemiI: 1.25, fogDensity: 0.0013 },
   day: { ...PRESETS.day, sunDir: [-0.52, 0.6, 0.62], fogDensity: 0.0009, sunI: 3.9, hemiI: 1.2, exposure: 0.92 },
   night: { ...PRESETS.night, sunDir: [0.5, 0.5, -0.7] },
+  studio: { ...STUDIO },
 };
 const TIME_ORDER = ['day', 'sunset', 'night'], TIME_ICON = { sunset: '🌅', day: '☀️', night: '🌙' };
 
@@ -31,6 +33,7 @@ export async function startWorld(root, opts = {}) {
   const lite = !!opts.lite, links = opts.links || {}, C = links.CONTACT || {};
   const q = new URLSearchParams(location.search);
   const exit = (target) => opts.onExit && opts.onExit(target);
+  const cineMode = !!opts.cine; if (cineMode) root.classList.add('cine');
 
   /* =============== construction du monde =============== */
   SLOTS.forEach((s) => { if (!s.special) T.registerFlat(s.x, s.z, 15); });
@@ -117,7 +120,7 @@ export async function startWorld(root, opts = {}) {
   K.y = walkHeight(K.x, K.z);
   car.root.position.set(K.x, K.y, K.z); car.root.rotation.set(0, K.yaw, 0);
   let mode = 'foot', camMode = 0, started = false, photoReq = false, time = 0, discovered = new Set(), hornOn = false, jumpQ = false, brakeKey = false;
-  const cam = { yaw: Math.PI + 0.6, pitch: 0.2, dist: 5.2, drag: 0, carYaw: 0, off: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), headYaw: 0, headPitch: 0, init: false };
+  const cam = { yaw: Math.PI + 0.6, pitch: 0.2, dist: 5.2, drag: 0, carYaw: 0, off: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), headYaw: 0, headPitch: 0, init: false, slow: 0 };
   const tod = { name: 'day', from: WP.day, to: WP.day, k: 1, cur: WP.day, envDone: true };
   let nightF = 0;
 
@@ -131,7 +134,7 @@ export async function startWorld(root, opts = {}) {
 
   /* =============== heure de la journée =============== */
   function applyTod(p) {
-    applyPreset(sky.uniforms, p); scene.fog.color.set(p.fog); scene.fog.density = p.fogDensity;
+    applyPreset(sky.uniforms, p); applyPreset(ocean.uniforms, p); scene.fog.color.set(p.fog); scene.fog.density = p.fogDensity;
     hemi.color.set(p.hemiSky); hemi.groundColor.set(p.hemiGround); hemi.intensity = p.hemiI * 0.75;
     const d = new THREE.Vector3(...p.sunDir).normalize(); sunDir.copy(d); sun.color.set(p.sun); sun.intensity = p.sunI; renderer.toneMappingExposure = p.exposure;
     nightF = clamp(p.lamps, 0, 1); landmarks.setNight(nightF); nature.lampMat.emissiveIntensity = 0.1 + nightF * 2.6; lampGlow.setNight(nightF);
@@ -154,7 +157,7 @@ export async function startWorld(root, opts = {}) {
     if (blocked()) return;
     if (c === 'Space') { jumpQ = true; brakeKey = true; } else if (k === 'e') interact(); else if (k === 'c') cycleCam(); else if (k === 'm') hud.setSoundIcon(audio.toggleMuted()); else if (k === 't') cycleTime(); else if (k === 'p') photoReq = true;
   };
-  addEventListener('keydown', onKey); addEventListener('keyup', onKey); addEventListener('blur', () => { keys.clear(); });
+  const onBlur = () => { keys.clear(); };
   let dragId = null, dx0 = 0, dy0 = 0;
   const onDown = (e) => { if (e.target !== canvas || dragId !== null) return; dragId = e.pointerId; dx0 = e.clientX; dy0 = e.clientY; try { canvas.setPointerCapture(dragId); } catch (er) { /* ignore */ } };
   const onMove = (e) => {
@@ -163,7 +166,10 @@ export async function startWorld(root, opts = {}) {
   };
   const onUp = (e) => { if (e.pointerId === dragId) dragId = null; };
   const onWheel = (e) => { if (e.target === canvas) cam.dist = clamp(cam.dist + e.deltaY * 0.004, 2.6, 10); };
-  addEventListener('pointerdown', onDown); addEventListener('pointermove', onMove); addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp); addEventListener('wheel', onWheel, { passive: true });
+  let bound = false;
+  const bindInput = () => { if (bound) return; bound = true; addEventListener('keydown', onKey); addEventListener('keyup', onKey); addEventListener('blur', onBlur); addEventListener('pointerdown', onDown); addEventListener('pointermove', onMove); addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp); addEventListener('wheel', onWheel, { passive: true }); };
+  const unbindInput = () => { if (!bound) return; bound = false; keys.clear(); removeEventListener('keydown', onKey); removeEventListener('keyup', onKey); removeEventListener('blur', onBlur); removeEventListener('pointerdown', onDown); removeEventListener('pointermove', onMove); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onUp); removeEventListener('wheel', onWheel); };
+  if (!cineMode) bindInput();
   const inputs = () => {
     const k = (c) => keys.has(c) ? 1 : 0, tk = hud.keys, st = hud.stick;
     let x = k('KeyD') + k('ArrowRight') - k('KeyA') - k('ArrowLeft'), z = k('KeyW') + k('ArrowUp') - k('KeyS') - k('ArrowDown');
@@ -180,7 +186,7 @@ export async function startWorld(root, opts = {}) {
     if (started) return; started = true; hud.showStart(false); audio.resume(); audio.ui(); cam.yawTo = P.face; cam.pitch = 0.2;
     hud.toast(t('Votre voiture vous attend sur le parking, derrière vous.', 'Your car is waiting in the car park, behind you.'));
   }
-  if (q.get('autostart') === '1') start(); else hud.showStart(true);
+  if (cineMode) { /* le film commence : pas d'écran de départ */ } else if (q.get('autostart') === '1') start(); else hud.showStart(true);
 
   /* =============== lieux =============== */
   const signPos = (l) => { const d = l.id === 'tower' ? 10 : l.fp.hd + 3.6; return { x: l.x + Math.sin(l.yaw) * d, z: l.z + Math.cos(l.yaw) * d }; };
@@ -292,7 +298,9 @@ export async function startWorld(root, opts = {}) {
     if (freeCam) { camera.position.copy(freeCam.p); camera.up.set(0, 1, 0); camera.lookAt(freeCam.l); setNear(freeCam.near || 0.1); setFov(freeCam.fov || 50); return; }
     const kPos = 1 - Math.exp(-dt * 9), kLook = 1 - Math.exp(-dt * 11);
     if (!started) { // plan d'ouverture : lent tour autour du personnage
-      cam.yaw += dt * 0.06; const tx = P.x, ty = P.y + 1.25, tz = P.z, d = 4.4; v1.set(tx - Math.sin(cam.yaw) * d, ty + 0.35 + Math.sin(time * 0.3) * 0.12, tz - Math.cos(cam.yaw) * d); camera.position.copy(v1); camera.lookAt(tx, ty + 0.05, tz); setFov(46); setNear(0.1); cam.pos.copy(v1); cam.look.set(tx, ty, tz); cam.init = true; return;
+      cam.yaw += dt * 0.06; const tx = P.x, ty = P.y + 1.25, tz = P.z, d = 4.4; v1.set(tx - Math.sin(cam.yaw) * d, ty + 0.35 + Math.sin(time * 0.3) * 0.12, tz - Math.cos(cam.yaw) * d); setNear(0.1);
+      if (cam.slow > 0) { cam.slow -= dt; const k = 1 - Math.exp(-dt * 2.6); cam.pos.lerp(v1, k); cam.look.lerp(v2.set(tx, ty + 0.05, tz), k); camera.position.copy(cam.pos); camera.up.set(0, 1, 0); camera.lookAt(cam.look); setFov(camera.fov + (46 - camera.fov) * k); return; }
+      camera.position.copy(v1); camera.lookAt(tx, ty + 0.05, tz); setFov(46); cam.pos.copy(v1); cam.look.set(tx, ty, tz); cam.init = true; return;
     }
     if (mode === 'foot') {
       cam.drag -= dt; if (cam.yawTo !== null && cam.yawTo !== undefined) { const df = angDiff(cam.yawTo, cam.yaw); cam.yaw += df * (1 - Math.exp(-dt * 2.4)); if (Math.abs(df) < 0.03) cam.yawTo = null; } setNear(0.1); setFov(clamp(62 + P.speed * 0.28, 62, 70));
@@ -325,6 +333,30 @@ export async function startWorld(root, opts = {}) {
     }
   }
 
+  /* =============== film (défilement) =============== */
+  let cine = null, todKey = '', todDirty = false, todT = 0, shadowWide = null;
+  const blendTod = (a, b, k) => { k = Math.round(k * 400) / 400; const key = a + b + k; if (key === todKey) return; todKey = key; applyTod(k <= 0 ? WP[a] : k >= 1 ? WP[b] : blendPreset(WP[a], WP[b], k)); todDirty = true; todT = 0.5; };
+  function setShadowWide(w) { if (lite || shadowWide === w) return; shadowWide = w; const sc = sun.shadow.camera, e = w ? 370 : 62; sc.left = -e; sc.right = e; sc.top = e; sc.bottom = -e; sc.near = w ? 40 : 5; sc.far = w ? 1300 : 420; sc.updateProjectionMatrix(); }
+  const parking = { x: K.x, y: K.y, z: K.z, yaw: K.yaw };
+  const headWorld = (out) => { char.root.updateMatrixWorld(true); char.head.getWorldPosition(out); return out; };
+  function enterGame() {
+    if (!cine || !cine.active) return; const st = cine.camState(); cine.active = false; cine.setClip(0);
+    cam.pos.copy(st.pos); cam.look.copy(st.look); cam.init = true; cam.slow = 2.4; cam.yaw = P.face + Math.PI; camera.fov = st.fov;
+    if (camera.view && camera.view.enabled) camera.clearViewOffset(); camera.up.set(0, 1, 0); camera.updateProjectionMatrix();
+    const night = tod.cur && tod.cur.lamps > 0.6, to = cine.index > 11 ? 'sunset' : 'day'; void night;
+    tod.from = tod.cur; tod.to = WP[to]; tod.k = 0; tod.name = to; tod.envDone = false; hud.setTime(TIME_ICON[to]);
+    root.classList.remove('cine'); bindInput(); started = false; hud.showStart(true);
+  }
+  function exitGame() {
+    if (!cine || cine.active) return;
+    if (mode === 'car') { char.root.visible = true; car.setDriverVisible(false); car.setInterior(false); audio.horn(false); hornOn = false; mode = 'foot'; }
+    unbindInput(); started = false; hud.showStart(false); hud.showCard(null); hud.toggleHelp && hud.isHelp() && hud.toggleHelp();
+    P.x = spawn.x; P.z = spawn.z; P.y = walkHeight(P.x, P.z); P.vx = P.vz = P.vy = 0; P.face = 0; P.grounded = true;
+    K.x = parking.x; K.z = parking.z; K.y = parking.y; K.yaw = parking.yaw; K.vx = K.vz = 0; K.steer = K.pitch = K.roll = 0; car.root.position.set(K.x, K.y, K.z); car.root.rotation.set(0, K.yaw, 0);
+    char.root.visible = true; char.root.position.set(P.x, P.y, P.z); camera.up.set(0, 1, 0); camera.near = 0.1; camera.updateProjectionMatrix();
+    todKey = ''; root.classList.add('cine'); cine.resume(); cine.jump(cine.index);
+  }
+
   /* =============== boucle =============== */
   let last = performance.now(), fpsAvg = 1 / 60, qCool = 4, raf = 0, hudT = 0, destroyed = false, loadedAt = performance.now();
   const sunTarget = new THREE.Vector3();
@@ -337,7 +369,8 @@ export async function startWorld(root, opts = {}) {
     if (mode === 'foot') updateFoot(dt, inp); else updateCar(dt, inp);
     { const hw = mode === 'car' && !blocked() && !!inp.horn; if (hw !== hornOn) { hornOn = hw; audio.horn(hw); } }
     traffic.update(dt, time, nightF, mode === 'car' ? { x: K.x, z: K.z } : { x: P.x, z: P.z });
-    updateCamera(dt);
+    const cineOn = !!cine && cine.active;
+    if (cineOn) cine.update(dt, time); else updateCamera(dt);
     grass.update(time, camera.position);
 
     // heure du jour
@@ -346,17 +379,19 @@ export async function startWorld(root, opts = {}) {
 
     // soleil, ciel, océan
     const fx = mode === 'car' ? K.x : P.x, fz = mode === 'car' ? K.z : P.z, fy = mode === 'car' ? K.y : P.y;
-    sunTarget.set(Math.round(fx / 4) * 4, fy, Math.round(fz / 4) * 4); sun.target.position.copy(sunTarget); sun.position.copy(sunTarget).addScaledVector(sunDir, 190);
+    const wide = cineOn && cine.wide; setShadowWide(wide);
+    if (wide) sunTarget.set(0, 0, 0); else sunTarget.set(Math.round(fx / 4) * 4, fy, Math.round(fz / 4) * 4); sun.target.position.copy(sunTarget); sun.position.copy(sunTarget).addScaledVector(sunDir, wide ? 520 : 190);
     sky.uniforms.uTime.value = time; sky.mesh.position.copy(camera.position); ocean.mesh.position.set(camera.position.x, 0, camera.position.z); ocean.uniforms.uCam.value.copy(camera.position);
     nature.uTime.value = time;
     // animations
     coins.update(time); boats.update(time); gulls.update(time); flies.update(time, fx, fz, nightF);
     for (const l of LM) { if (!l.update) continue; if (Math.hypot(l.x - fx, l.z - fz) < 170) l.update(time, nightF); }
-    if (!lite) for (const l of LM) l.holder.visible = Math.hypot(l.x - camera.position.x, l.z - camera.position.z) < 620; else for (const l of LM) l.holder.visible = Math.hypot(l.x - camera.position.x, l.z - camera.position.z) < 330;
+    if (cineOn) { for (const l of LM) l.holder.visible = true; } else if (!lite) for (const l of LM) l.holder.visible = Math.hypot(l.x - camera.position.x, l.z - camera.position.z) < 620; else for (const l of LM) l.holder.visible = Math.hypot(l.x - camera.position.x, l.z - camera.position.z) < 330;
 
     // pièces
     const got = coins.collect(fx, fz, fy, mode === 'car' ? 3.4 : 2.4); if (got) { audio.coin(); hud.setCoins(coins.collected, coins.total); if (coins.collected === coins.total) hud.toast(t('🏆 Toutes les pièces d’or sont à vous !', '🏆 You collected every gold coin!'), 'gold'); }
-    updatePlaces();
+    if (cineOn) hud.showCard(null); else updatePlaces();
+    if (cineOn && todDirty) { todT -= dt; if (todT <= 0) { todDirty = false; updateEnv(); } }
 
     // son
     camera.getWorldDirection(dirTmp); const shore = T.coastR(Math.atan2(fz, fx)) - Math.hypot(fx, fz), surf = mode === 'car' ? surfFoot(K.x, K.z) : P.surface;
@@ -380,13 +415,16 @@ export async function startWorld(root, opts = {}) {
   const resize = () => { const w = root.clientWidth || innerWidth, h = root.clientHeight || innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (post) post.setSize(w, h, renderer.getPixelRatio()); };
   const ro = new ResizeObserver(resize); ro.observe(root); resize();
   post = createFx(renderer, scene, camera, { lite }); resize();
+  if (cineMode) { cine = createCine({ scene, camera, renderer, ocean, post, lite, char, car, LM, P, K, parking, blendTod, headWorld }); }
   updateEnv();
   renderer.compile(scene, camera);
   renderer.setAnimationLoop(frame);
   root.classList.add('ready');
-  if (q.get('debug') === '1') window.__world = { P, K, cam, scene, camera, renderer, hud, audio, start, setTime, car, post, char, setFree: (p, l, fov, near) => { freeCam = p ? { p: new THREE.Vector3(...p), l: new THREE.Vector3(...l), fov, near } : null; }, setCam: (n) => { camMode = n; cam.init = false; car.setDriverVisible(n !== 2); car.setInterior(n === 2); }, get mode() { return mode; }, enterCar, exitCar, discovered, coins, LM, traffic };
+  if (q.get('debug') === '1') window.__world = { P, K, cam, scene, camera, renderer, hud, audio, start, setTime, car, post, char, get cine() { return cine; }, setFree: (p, l, fov, near) => { freeCam = p ? { p: new THREE.Vector3(...p), l: new THREE.Vector3(...l), fov, near } : null; }, setCam: (n) => { camMode = n; cam.init = false; car.setDriverVisible(n !== 2); car.setInterior(n === 2); }, get mode() { return mode; }, enterCar, exitCar, discovered, coins, LM, traffic };
 
   return {
+    cine, enterGame, exitGame, audio, hud, resize, get inGame() { return !!cine && !cine.active; },
+    setPointer(nx, ny) { cine && cine.pointer(nx, ny); },
     destroy() {
       destroyed = true; renderer.setAnimationLoop(null); ro.disconnect(); removeEventListener('keydown', onKey); removeEventListener('keyup', onKey); removeEventListener('pointerdown', onDown); removeEventListener('pointermove', onMove); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onUp); removeEventListener('wheel', onWheel);
       audio.destroy(); try { envRT && envRT.dispose(); pmrem && pmrem.dispose(); renderer.dispose(); renderer.forceContextLoss(); } catch (e) { /* ignore */ } if (window.__world) delete window.__world;

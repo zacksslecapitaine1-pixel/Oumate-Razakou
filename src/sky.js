@@ -91,7 +91,7 @@ export function createSky(preset = PRESETS.sunset, { lite = false } = {}) {
 export function createOcean(preset = PRESETS.sunset, skyUni, { size = 3000, seg = 160, lite = false, heightTex = null, heightRect = [0, 0, 1, 1], heightRange = [-6, 6] } = {}) {
   const u = {
     ...skyUni,
-    uCam: { value: new THREE.Vector3() }, uDeep: { value: new THREE.Color(preset.deep) }, uShallow: { value: new THREE.Color(preset.shallow) },
+    uCam: { value: new THREE.Vector3() }, uBoxH: { value: 1e6 }, uDeep: { value: new THREE.Color(preset.deep) }, uShallow: { value: new THREE.Color(preset.shallow) },
     uFog: { value: new THREE.Color(preset.fog) }, uFogD: { value: preset.fogDensity },
     uHeight: { value: heightTex }, uHasHeight: { value: heightTex ? 1 : 0 },
     uHeightRect: { value: new THREE.Vector4(...heightRect) }, uHeightRange: { value: new THREE.Vector2(...heightRange) },
@@ -100,11 +100,12 @@ export function createOcean(preset = PRESETS.sunset, skyUni, { size = 3000, seg 
     uniforms: u, transparent: true, depthWrite: false, fog: false,
     defines: { CLOUD_OCT: lite ? 2 : 4 },
     vertexShader: `varying vec3 vWorld; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vWorld=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
-    fragmentShader: `varying vec3 vWorld; uniform vec3 uCam; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uFog; uniform float uFogD;
+    fragmentShader: `varying vec3 vWorld; uniform vec3 uCam; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uFog; uniform float uFogD; uniform float uBoxH;
       uniform sampler2D uHeight; uniform float uHasHeight; uniform vec4 uHeightRect; uniform vec2 uHeightRange;
       ${NOISE} ${SKY_FN}
       float wh(vec2 p){ float t=uTime; return vnoise(p*0.30+vec2(t*0.22,t*0.09))*1.0 + vnoise(p*0.85-vec2(t*0.28,-t*0.18))*0.5 + vnoise(p*2.4+vec2(-t*0.5,t*0.33))*0.2; }
       void main(){
+        if(abs(vWorld.x)>uBoxH||abs(vWorld.z)>uBoxH) discard;
         vec3 toCam=uCam-vWorld; float dist=length(toCam); vec3 v=toCam/dist;
         float k=1.6/(1.0+dist*0.012); float e=0.1; float h0=wh(vWorld.xz), hx=wh(vWorld.xz+vec2(e,0.)), hz=wh(vWorld.xz+vec2(0.,e));
         vec3 n=normalize(vec3((h0-hx)*k,e,(h0-hz)*k));
