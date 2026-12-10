@@ -295,7 +295,7 @@ export function createCine(ctx) {
       // dérive lente de la maquette
       if (dioW > 0.01) { const a = time * 0.035 * dioW, c = Math.cos(a), s = Math.sin(a); cp.set(cp.x * c + cp.z * s, cp.y, -cp.x * s + cp.z * c); }
       // adaptation aux écrans étroits
-      const asp = aspectNow(), fit = 1 + Math.max(0, 1.55 / asp - 1) * smooth(clip) * 0.9;
+      const asp = aspectNow(), fit = 1 + Math.max(0, 1.55 / asp - 1) * smooth(clip) * 0.78;
       pos.copy(cp); look.copy(cl); if (fit > 1.001) pos.sub(look).multiplyScalar(fit).add(look);
       // parallaxe souris
       smx += (mx - smx) * (1 - Math.exp(-dt * 3)); smy += (my - smy) * (1 - Math.exp(-dt * 3));
@@ -305,8 +305,8 @@ export function createCine(ctx) {
       camera.position.y += Math.sin(time * 0.6) * (dioW > 0.5 ? dist * 0.002 : 0.04);
       // optique
       camera.near = clamp(dist * 0.012, 0.08, 22); curFov += (fovT - curFov) * (1 - Math.exp(-dt * 8)); camera.fov = curFov;
-      const shift = sc('shift', i0, i0 + 1, fs) * (asp > 1.15 ? 1 : 0), vw = renderer.domElement.clientWidth || 1, vh = renderer.domElement.clientHeight || 1;
-      if (shift > 0.002) camera.setViewOffset(vw, vh, -shift * vw, 0, vw, vh); else if (camera.view && camera.view.enabled) camera.clearViewOffset();
+      const shift = sc('shift', i0, i0 + 1, fs) * (asp > 1.15 ? 1 : 0), lift = asp > 1.15 ? 0 : 0.2 + 0.1 * dioW, vw = renderer.domElement.clientWidth || 1, vh = renderer.domElement.clientHeight || 1;
+      if (shift > 0.002 || lift > 0.002) camera.setViewOffset(vw, vh, -shift * vw, lift * vh, vw, vh); else if (camera.view && camera.view.enabled) camera.clearViewOffset();
       camera.updateProjectionMatrix();
       // monde : coupe, heure, étalonnage
       setClip(clip);

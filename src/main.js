@@ -138,13 +138,18 @@ function buildGroups() {
 }
 function measure() {
   const vh = innerHeight;
-  groups.forEach((g) => { g.top = topOf(g.sec); g.span = Math.max(1, g.sec.offsetHeight - vh); });
+    groups.forEach((g) => { g.top = topOf(g.sec); g.span = Math.max(1, g.sec.offsetHeight - vh); if (g.i >= 0) fitBeats(g); });
   sections.forEach((s) => { s.top = topOf(s.el); s.h = s.el.offsetHeight; });
+}
+function fitBeats(g) {
+  if (fallback) return; const box = $('.beats', g.panel), on = box && box.querySelector('.beat.on');
+  if (on) box.style.height = on.offsetHeight + 'px';
 }
 function applyBeat(g, idx) {
   g.i = idx;
   $$('.beat', g.panel).forEach((b, k) => { b.classList.toggle('on', k === idx); b.classList.toggle('past', k < idx); });
   $$('.dots i', g.panel).forEach((d, k) => { d.classList.toggle('on', k === idx); d.classList.toggle('done', k < idx); });
+  fitBeats(g);
   if (g.mode === 'projects') $('#proj-count').innerHTML = `${pad(idx + 1)}<small> / ${pad(g.n)}</small>`;
 }
 function updateBeats(y) {
@@ -240,8 +245,10 @@ if (!world) snd.style.display = 'none';
 worldReady.then(() => { if (!world) snd.style.display = 'none'; });
 
 /* ---------- Entrer / quitter le monde libre ---------- */
+let savedY = 0;
 function enterWorld() {
   if (!world || fallback || world.inGame) return;
+  savedY = curY();
   world.audio.resume();
   if (lenis) lenis.stop(); document.body.style.overflow = 'hidden';
   root.classList.add('in-world');
@@ -253,6 +260,10 @@ function leaveWorld(target) {
   root.classList.remove('in-world'); document.body.style.overflow = ''; if (lenis) lenis.start();
   measure(); buildAnchors();
   if (typeof target === 'string' && target[0] === '#') setTimeout(() => scrollToEl(target), 60);
+  else if (savedY > 0) {
+    if (lenis) lenis.scrollTo(savedY, { immediate: true, force: true });
+    else window.scrollTo({ top: savedY, behavior: 'instant' });
+  }
 }
 $$('[data-open-world]').forEach((b) => b.addEventListener('click', () => { if (fallback || !world) return; if (curY() < innerHeight * 0.5 || true) enterWorld(); }));
 $('#enter-world').addEventListener('click', enterWorld);

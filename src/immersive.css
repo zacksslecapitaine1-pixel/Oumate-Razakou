@@ -42,8 +42,8 @@ html.in-world main,html.in-world .footer,html.in-world #nav,html.in-world #progr
 .panel .small{opacity:.7}
 
 /* ---------- Séquence de cartes (une carte visible à la fois) ---------- */
-.beats{display:grid}
-.beat{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(22px);transition:opacity .55s var(--ease),transform .8s var(--ease),visibility 0s .55s;pointer-events:none}
+.beats{display:grid;overflow:hidden;transition:height .5s var(--ease)}
+.beat{grid-area:1/1;align-self:start;opacity:0;visibility:hidden;transform:translateY(22px);transition:opacity .55s var(--ease),transform .8s var(--ease),visibility 0s .55s;pointer-events:none}
 .beat.past{transform:translateY(-22px)}
 .beat.on{opacity:1;visibility:visible;transform:none;transition-delay:0s;pointer-events:auto}
 .dots{display:flex;gap:8px;margin-top:22px}
@@ -133,8 +133,10 @@ html.in-world main,html.in-world .footer,html.in-world #nav,html.in-world #progr
   .hero-stick:before{background:linear-gradient(0deg,rgba(5,14,31,.86),rgba(5,14,31,.35) 55%,transparent 80%)}
   .hero-stick .hero-copy{padding:70px 0 24px}
   .hero-title{font-size:clamp(3rem,15vw,5rem)}
-  .hero-lead{font-size:.92rem}
-  .hero-badges{margin-top:20px}
+  .hero-lead,.hero-badges,.hero-copy .eyebrow{display:none}
+  .hero-role{font-size:1.05rem}
+  .hero-cta{margin-top:18px;flex-direction:column;align-items:stretch}
+  .hero-cta .btn{justify-content:center}
   .tag-open{margin-top:16px}
   .fl-contact{min-height:0;display:block}
   .fl-contact .contact-grid{gap:18px}
@@ -154,9 +156,10 @@ html.no3d .stage{height:auto;padding:90px 0;background:var(--n900)}
 html.no3d .stage:nth-of-type(even){background:var(--n950)}
 html.no3d .stick{position:relative;height:auto;display:block;padding:0}
 html.no3d .stick.left .wrap,html.no3d .stick .wrap{display:block}
-html.no3d .beats{display:block}
+html.no3d .beats{display:block;height:auto!important;overflow:visible}
 html.no3d .beat{opacity:1;visibility:visible;transform:none;margin-bottom:26px;pointer-events:auto}
 html.no3d .dots,html.no3d .hint,html.no3d .scroll-hint{display:none}
+html.no3d .hero-lead,html.no3d .hero-badges,html.no3d .hero-copy .eyebrow{display:block}
 html.no3d .panel-beats,html.no3d .panel-proj,html.no3d .panel-world{max-width:760px}
 html.no3d .pc{margin-bottom:34px}
 html.no3d .pc .shot{display:block}
@@ -168,3 +171,5 @@ html.no3d .fl-contact{min-height:0}
 html.no3d .proj-top .count{display:none}
 
 @media (prefers-reduced-motion:reduce){.beat{transition-duration:.01ms!important}}
+
+@media (min-width:901px){.hero-copy .hero-lead{max-width:430px}}

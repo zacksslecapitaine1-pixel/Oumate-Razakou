@@ -42,9 +42,9 @@
 {"@type":"WebSite","@id":"https://zacksslecapitaine1-pixel.github.io/Oumate-Razakou/#site","url":"https://zacksslecapitaine1-pixel.github.io/Oumate-Razakou/","name":"Oumate Razakou — Portfolio","inLanguage":["fr","en"],"publisher":{"@id":"https://zacksslecapitaine1-pixel.github.io/Oumate-Razakou/#person"}}
 ]}
 </script>
-  <script type="module" crossorigin src="./assets/index-97kzPTYt.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/three-CCQPfChX.js">
-  <link rel="stylesheet" crossorigin href="./assets/index-sia5nKMW.css">
+  <script type="module" crossorigin src="./assets/index-0Y39kGiH.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/three-BQwqMM4e.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-CEDKV1WB.css">
 </head>
 <body>
 <script>setTimeout(function(){var g=document.getElementById("gate");if(g&&!window.__orReady){g.style.display="none"}},10000)</script>
@@ -77,6 +77,7 @@
     <a href="#contact" data-en="Contact">Contact</a>
   </nav>
   <div class="nav-actions">
+    <button id="snd" class="btn btn-ghost btn-sm" aria-label="Son / Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
     <button id="open-world" class="btn btn-gold btn-sm"><span data-en="3D world">Monde 3D</span></button>
     <button id="lang" class="btn btn-ghost btn-sm" aria-label="Langue / Language">EN</button>
     <button id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
@@ -84,130 +85,111 @@
 </header>
 
 <main id="main">
-<!-- HERO -->
-<section id="top" class="hero">
-  <canvas id="hero-canvas" aria-hidden="true"></canvas>
-  <div class="hero-vignette"></div>
-  <div class="hero-grid wrap">
-    <div class="hero-copy">
-      <p class="eyebrow"><i></i><span data-en="Portfolio · Lomé, Togo">Portfolio · Lomé, Togo</span></p>
-      <h2 class="hero-title" aria-label="Oumate Razakou"><span class="line"><span>Oumate</span></span><span class="line"><span>Razakou</span></span></h2>
-      <p class="hero-role"><span id="role-rot" data-roles-fr="Développeur Full Stack|Étudiant en IA et Big Data|Passionné de finance de marché" data-roles-en="Full Stack Developer|AI &amp; Big Data student|Passionate about financial markets">Développeur Full Stack</span></p>
-      <p class="hero-lead" data-en="I design websites and business apps for companies in Lomé, I am studying AI and Big Data at ESGIS, and I am preparing for quantitative finance. This portfolio is a small world you can explore.">Je conçois des sites web et des applications pour des entreprises de Lomé, j'étudie l'IA et le Big Data à l'ESGIS et je me prépare à la finance quantitative. Ce portfolio est un petit monde que vous pouvez explorer.</p>
-      <div class="hero-cta">
-        <button class="btn btn-gold btn-lg" data-open-world><span data-en="Enter the 3D world">Entrer dans le monde 3D</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-        <a class="btn btn-ghost btn-lg" href="#projects" data-en="See my projects">Voir mes projets</a>
-      </div>
-      <ul class="hero-badges">
+
+<!-- 1 · ACCUEIL : la maquette flottante -->
+<section id="top" class="stage st-hero" data-sec="hero">
+  <div class="stick hero-stick">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div class="hero-copy">
+        <p class="eyebrow"><i></i><span data-en="Portfolio · Lomé, Togo">Portfolio · Lomé, Togo</span></p>
+        <h2 class="hero-title" aria-label="Oumate Razakou"><span class="line"><span>Oumate</span></span><span class="line"><span>Razakou</span></span></h2>
+        <p class="hero-role"><span id="role-rot" data-roles-fr="Développeur Full Stack|Étudiant en IA et Big Data|Passionné de finance de marché" data-roles-en="Full Stack Developer|AI &amp; Big Data student|Passionate about financial markets">Développeur Full Stack</span></p>
+        <p class="hero-lead" data-en="I design websites and business apps for companies in Lomé, I am studying AI and Big Data at ESGIS, and I am preparing for quantitative finance. This portfolio is a small world you can explore.">Je conçois des sites web et des applications pour des entreprises de Lomé, j'étudie l'IA et le Big Data à l'ESGIS et je me prépare à la finance quantitative. Ce portfolio est un petit monde que vous pouvez explorer.</p>
+        <div class="hero-cta">
+          <a class="btn btn-gold btn-lg" href="#projects"><span data-en="Start the journey">Commencer le voyage</span><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+          <button class="btn btn-ghost btn-lg" data-open-world><span data-en="Skip to the 3D world">Aller directement au monde 3D</span></button>
+        </div>
+        <ul class="hero-badges">
         <li><b>16</b><span data-en="public projects">projets publics</span></li>
         <li><b>1<sup>re</sup></b><span data-en="year AI &amp; Big Data · ESGIS">année IA &amp; Big Data · ESGIS</span></li>
         <li><b>FR · EN</b><span data-en="working languages">langues de travail</span></li>
       </ul>
+        <p class="tag-open"><i></i><span data-en="Open to internships &amp; work-study">Ouvert aux stages &amp; alternances</span></p>
+      </div>
     </div>
-    <div class="hero-figure">
-      <div class="halo"></div>
-      <img id="hero-photo" src="assets/photos/hero-cutout.webp" width="436" height="1180" alt="Oumate Razakou en costume bleu marine, gilet et cravate rayée" fetchpriority="high">
-      <div class="tag tag-a"><i></i><span data-en="Open to internships &amp; work-study">Ouvert aux stages &amp; alternances</span></div>
-      <div class="tag tag-b"><span data-en="Lomé · Togo">Lomé · Togo</span></div>
-    </div>
+    <a class="scroll-hint" href="#about" aria-label="Défiler"><span></span><em data-en="Scroll to dive in">Faites défiler pour plonger</em></a>
   </div>
-  <a class="scroll-hint" href="#about" aria-label="Défiler"><span></span></a>
 </section>
 
-<!-- MARQUEE -->
-<div class="marquee" aria-hidden="true"><div class="track">
-  <span>React</span><i>◆</i><span>JavaScript</span><i>◆</i><span>Three.js</span><i>◆</i><span>Supabase</span><i>◆</i><span>Tailwind</span><i>◆</i><span>TypeScript</span><i>◆</i><span>Vite</span><i>◆</i><span>SEO</span><i>◆</i><span>Big Data</span><i>◆</i><span>IA</span><i>◆</i><span>Finance de marché</span><i>◆</i>
-  <span>React</span><i>◆</i><span>JavaScript</span><i>◆</i><span>Three.js</span><i>◆</i><span>Supabase</span><i>◆</i><span>Tailwind</span><i>◆</i><span>TypeScript</span><i>◆</i><span>Vite</span><i>◆</i><span>SEO</span><i>◆</i><span>Big Data</span><i>◆</i><span>IA</span><i>◆</i><span>Finance de marché</span><i>◆</i>
-</div></div>
-
-<!-- À PROPOS -->
-<section id="about" class="sec sec-light">
-  <div class="wrap about-grid">
-    <figure class="portrait reveal">
-      <img src="assets/photos/portrait.webp" width="927" height="1100" loading="lazy" alt="Portrait d'Oumate Razakou, lunettes, costume bleu marine et cravate rayée">
-      <figcaption><b>Oumate Razakou</b><span>Zackss · Dev.zak</span></figcaption>
-    </figure>
-    <div class="about-copy">
-      <p class="kicker reveal" data-en="About">À propos</p>
-      <h2 class="h2 reveal" data-en="A developer who learns fast and aims high">Un développeur qui apprend vite et vise haut</h2>
-      <p class="reveal" data-en="I am Oumate Razakou, known as Zackss. I am a first-year student in the professional bachelor in Artificial Intelligence and Big Data at ESGIS, in Lomé. Under the Dev.zak brand, I build websites, management apps and custom tools for hotels, a beauty institute, a language centre, a driving school and more. What drives me: understand, build, and deliver cleanly.">Je m'appelle Oumate Razakou, on m'appelle Zackss. Je suis étudiant en première année de licence professionnelle en Intelligence Artificielle et Big Data à l'ESGIS, à Lomé. Sous la marque Dev.zak, je réalise des sites web, des applications de gestion et des outils sur mesure pour des hôtels, un institut de beauté, un centre de langues, une auto-école… Ce qui me guide : comprendre, construire et livrer proprement.</p>
-      <p class="reveal" data-en="My direction is financial markets and quantitative finance. I want to combine rigorous data work and programming to become a financial analyst, then continue with a master's in quantitative finance.">Ma direction : la finance de marché et quantitative. Je veux allier la rigueur de la donnée et la programmation pour devenir analyste financier, puis poursuivre avec un master en finance quantitative.</p>
-      <p class="reveal" data-en="I am looking for an internship or work-study placement during school breaks, in AI, Big Data, software development or data analysis (including finance).">Je cherche un stage ou une alternance pendant les périodes de vacances, en IA, Big Data, développement ou analyse de données (finance comprise).</p>
-      <ul class="facts reveal">
-        <li><span data-en="Studies">Études</span><b data-en="Professional bachelor AI &amp; Big Data, 1st year — ESGIS">Licence pro IA &amp; Big Data, 1<sup>re</sup> année — ESGIS</b></li>
-        <li><span data-en="Languages">Langues</span><b data-en="French (native) · English B2 · Ewe (fluent)">Français (natif) · Anglais B2 · Éwé (courant)</b></li>
-        <li><span data-en="Based in">Basé à</span><b data-en="Lomé, Togo — open to remote work">Lomé, Togo — ouvert au travail à distance</b></li>
-        <li><span data-en="Strengths">Atouts</span><b data-en="Adaptability · rigour · positive leadership · team spirit">Adaptabilité · rigueur · leadership positif · esprit d'équipe</b></li>
-      </ul>
-      <div class="about-cta reveal">
-        <a class="btn btn-navy" href="assets/CV-Oumate-Razakou.pdf" download><span data-en="Download my CV">Télécharger mon CV</span></a>
-        <a class="btn btn-outline-navy" href="#contact" data-en="Get in touch">Me contacter</a>
+<!-- 2 · À PROPOS : on plonge dans l'île -->
+<section id="about" class="stage st-about" data-sec="about">
+  <div class="stick left">
+    <div class="wrap">
+      <div class="panel panel-beats" data-group="about" data-n="3">
+        <div class="beats">
+        <article class="beat on">
+          <p class="kicker" data-en="About">À propos</p>
+          <h2 class="h2" data-en="A developer who learns fast and aims high">Un développeur qui apprend vite et vise haut</h2>
+          <p data-en="I am Oumate Razakou, known as Zackss. I am a first-year student in the professional bachelor in Artificial Intelligence and Big Data at ESGIS, in Lomé. Under the Dev.zak brand, I build websites, management apps and custom tools for hotels, a beauty institute, a language centre, a driving school and more. What drives me: understand, build, and deliver cleanly.">Je m'appelle Oumate Razakou, on m'appelle Zackss. Je suis étudiant en première année de licence professionnelle en Intelligence Artificielle et Big Data à l'ESGIS, à Lomé. Sous la marque Dev.zak, je réalise des sites web, des applications de gestion et des outils sur mesure pour des hôtels, un institut de beauté, un centre de langues, une auto-école… Ce qui me guide : comprendre, construire et livrer proprement.</p>
+          <div class="who"><img src="assets/photos/portrait.webp" width="927" height="1100" loading="lazy" alt="Portrait d'Oumate Razakou, lunettes, costume bleu marine et cravate rayée"><div><b>Oumate Razakou</b><span>Zackss · Dev.zak</span></div></div>
+        </article>
+        <article class="beat">
+          <p class="kicker" data-en="My direction">Ma direction</p>
+          <h2 class="h2" data-en="From code to financial markets">Du code aux marchés financiers</h2>
+          <p data-en="My direction is financial markets and quantitative finance. I want to combine rigorous data work and programming to become a financial analyst, then continue with a master's in quantitative finance.">Ma direction : la finance de marché et quantitative. Je veux allier la rigueur de la donnée et la programmation pour devenir analyste financier, puis poursuivre avec un master en finance quantitative.</p>
+          <ul class="facts"><li><span data-en="Studies">Études</span><b data-en="Professional bachelor AI &amp; Big Data, 1st year — ESGIS">Licence pro IA &amp; Big Data, 1<sup>re</sup> année — ESGIS</b></li><li><span data-en="Languages">Langues</span><b data-en="French (native) · English B2 · Ewe (fluent)">Français (natif) · Anglais B2 · Éwé (courant)</b></li></ul>
+        </article>
+        <article class="beat">
+          <p class="kicker" data-en="Available">Disponible</p>
+          <h2 class="h2" data-en="Looking for an internship">À la recherche d'un stage</h2>
+          <p data-en="I am looking for an internship or work-study placement during school breaks, in AI, Big Data, software development or data analysis (including finance).">Je cherche un stage ou une alternance pendant les périodes de vacances, en IA, Big Data, développement ou analyse de données (finance comprise).</p>
+          <ul class="facts"><li><span data-en="Based in">Basé à</span><b data-en="Lomé, Togo — open to remote work">Lomé, Togo — ouvert au travail à distance</b></li><li><span data-en="Strengths">Atouts</span><b data-en="Adaptability · rigour · positive leadership · team spirit">Adaptabilité · rigueur · leadership positif · esprit d'équipe</b></li></ul>
+          <div class="about-cta">
+            <a class="btn btn-gold" href="assets/CV-Oumate-Razakou.pdf" download><span data-en="Download my CV">Télécharger mon CV</span></a>
+            <a class="btn btn-ghost" href="#contact" data-en="Get in touch">Me contacter</a>
+          </div>
+        </article>
+        </div>
+        <div class="dots" aria-hidden="true"></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- PROJETS -->
-<section id="projects" class="sec sec-dark projects">
-  <div class="wrap proj-head">
-    <p class="kicker reveal" data-en="Selected work">Réalisations</p>
-    <h2 class="h2 reveal" data-en="My 8 best projects">Mes 8 meilleurs projets</h2>
-    <p class="lead reveal" data-en="Real sites delivered to real clients, and 3D learning projects. Every one is public on GitHub.">Des sites réels livrés à de vrais clients et des projets 3D d'apprentissage. Tous sont publics sur GitHub.</p>
-  </div>
-  <div class="proj-pin"><div class="proj-track" id="proj-track"></div></div>
-  <div class="wrap proj-foot reveal">
-    <a class="btn btn-gold" id="more-gh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-en="More projects on GitHub (16)">Plus de projets sur GitHub (16)</span></a>
-    <button class="btn btn-ghost" data-open-world><span data-en="Find all 16 in the 3D world">Les retrouver tous les 16 dans le monde 3D</span></button>
-  </div>
-</section>
-
-<!-- MONDE 3D -->
-<section id="world" class="sec sec-world">
-  <div class="world-bg" id="world-bg"></div>
-  <div class="wrap world-inner">
-    <p class="kicker" data-en="Interactive experience">Expérience interactive</p>
-    <h2 class="h2" data-en="Walk. Run. Jump. Drive.">Marche. Cours. Saute. Conduis.</h2>
-    <p class="lead" data-en="A whole island built around my work: a beach, a pier, a road, and 16 buildings that are my projects. Meet my 3D character, jump in the car, and switch between three cameras.">Une île entière construite autour de mon travail : une plage, un ponton, une route et 16 bâtiments qui sont mes projets. Rencontrez mon personnage 3D, montez dans la voiture et changez entre trois caméras.</p>
-    <ul class="world-feats">
-      <li data-en="On foot: walk, sprint, jump">À pied : marche, sprint, saut</li>
-      <li data-en="Car: behind, top and cockpit views">Voiture : vue arrière, du ciel, intérieur</li>
-      <li data-en="Piano, waves, wind, engines, horns">Piano, vagues, vent, moteurs, klaxons</li>
-      <li data-en="Sunset, day or night">Coucher de soleil, jour ou nuit</li>
-    </ul>
-    <button class="btn btn-gold btn-lg" data-open-world><span data-en="Enter the 3D world">Entrer dans le monde 3D</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-    <p class="small" data-en="Keyboard: arrows or WASD · Shift to run · Space to jump · E to interact · C camera. On phones: touch controls appear on screen.">Clavier : flèches ou ZQSD · Maj pour courir · Espace pour sauter · E pour interagir · C caméra. Sur téléphone : des commandes tactiles s'affichent.</p>
-  </div>
-</section>
-
-<!-- COMPÉTENCES -->
-<section id="skills" class="sec sec-light">
-  <div class="wrap">
-    <p class="kicker reveal" data-en="Skills">Compétences</p>
-    <h2 class="h2 reveal" data-en="What I bring">Ce que j'apporte</h2>
-    <div class="skills-grid">
-      <article class="card reveal"><div class="ico"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></div>
-        <h3 data-en="Web development">Développement web</h3>
-        <p data-en="Fast, responsive, accessible sites and apps, from the idea to the deployment.">Sites et applications rapides, adaptés à tous les écrans, de l'idée au déploiement.</p>
-        <ul><li>React · Vite</li><li>JavaScript · TypeScript</li><li>HTML · CSS · Tailwind</li><li>Three.js (3D)</li><li>SEO · PWA</li></ul></article>
-      <article class="card reveal"><div class="ico"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></div>
-        <h3 data-en="Data &amp; AI">Données &amp; IA</h3>
-        <p data-en="Databases behind my apps, and a degree path in AI and Big Data to go further.">Des bases de données derrière mes applications, et une formation en IA et Big Data pour aller plus loin.</p>
-        <ul><li data-en="Databases (Supabase / PostgreSQL)">Bases de données (Supabase / PostgreSQL)</li><li data-en="AI agents &amp; automation">Agents IA &amp; automatisation</li><li data-en="Dashboards &amp; charts">Tableaux de bord &amp; graphiques</li><li data-en="Learning: AI, Big Data (ESGIS)">En formation : IA, Big Data (ESGIS)</li></ul></article>
-      <article class="card reveal"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 8-9M15 6h5v5"/></svg></div>
-        <h3 data-en="Financial markets">Finance de marché</h3>
-        <p data-en="My long-term path: markets, analysis and quantitative methods. Try my simulators below.">Mon cap à long terme : marchés, analyse et méthodes quantitatives. Essayez mes simulateurs plus bas.</p>
-        <ul><li data-en="Monte Carlo simulation">Simulation de Monte Carlo</li><li data-en="Options pricing (Black-Scholes)">Valorisation d'options (Black-Scholes)</li><li data-en="Strategy backtesting (demo)">Backtest de stratégie (démo)</li><li data-en="Goal: master's in quantitative finance">Objectif : master en finance quantitative</li></ul></article>
-      <article class="card reveal"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.5 6 5.5"/></svg></div>
-        <h3 data-en="Soft skills">Qualités humaines</h3>
-        <p data-en="Volunteering and leading activities taught me to be reliable with people.">Le bénévolat et l'animation d'activités m'ont appris à être fiable avec les autres.</p>
-        <ul><li data-en="Learns fast">Apprend vite</li><li data-en="Adaptability">Capacité d'adaptation</li><li data-en="Positive leadership">Leadership positif</li><li data-en="Team spirit &amp; responsibility">Travail d'équipe &amp; responsabilité</li></ul></article>
+<!-- 3 · COMPÉTENCES : les logos arrivent comme une flamme -->
+<section id="skills" class="stage st-skills" data-sec="skills">
+  <div class="stick left">
+    <div class="wrap">
+      <div class="panel panel-beats" data-group="skills" data-n="4">
+        <p class="kicker" data-en="Skills">Compétences</p>
+        <div class="beats">
+        <article class="beat on"><div class="ico"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></div><h3 data-en="Web development">Développement web</h3><p data-en="Fast, responsive, accessible sites and apps, from the idea to the deployment.">Sites et applications rapides, adaptés à tous les écrans, de l'idée au déploiement.</p><ul class="chips-row"><li>React · Vite</li><li>JavaScript · TypeScript</li><li>HTML · CSS · Tailwind</li><li>Three.js (3D)</li><li>SEO · PWA</li></ul></article>
+        <article class="beat"><div class="ico"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></div><h3 data-en="Data &amp; AI">Données &amp; IA</h3><p data-en="Databases behind my apps, and a degree path in AI and Big Data to go further.">Des bases de données derrière mes applications, et une formation en IA et Big Data pour aller plus loin.</p><ul class="chips-row"><li data-en="Databases (Supabase / PostgreSQL)">Bases de données (Supabase / PostgreSQL)</li><li data-en="AI agents &amp; automation">Agents IA &amp; automatisation</li><li data-en="Dashboards &amp; charts">Tableaux de bord &amp; graphiques</li><li data-en="Learning: AI, Big Data (ESGIS)">En formation : IA, Big Data (ESGIS)</li></ul></article>
+        <article class="beat"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 8-9M15 6h5v5"/></svg></div><h3 data-en="Financial markets">Finance de marché</h3><p data-en="My long-term path: markets, analysis and quantitative methods. Try my simulators below.">Mon cap à long terme : marchés, analyse et méthodes quantitatives. Essayez mes simulateurs plus bas.</p><ul class="chips-row"><li data-en="Monte Carlo simulation">Simulation de Monte Carlo</li><li data-en="Options pricing (Black-Scholes)">Valorisation d'options (Black-Scholes)</li><li data-en="Strategy backtesting (demo)">Backtest de stratégie (démo)</li><li data-en="Goal: master's in quantitative finance">Objectif : master en finance quantitative</li></ul></article>
+        <article class="beat"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.5 6 5.5"/></svg></div><h3 data-en="Soft skills">Qualités humaines</h3><p data-en="Volunteering and leading activities taught me to be reliable with people.">Le bénévolat et l'animation d'activités m'ont appris à être fiable avec les autres.</p><ul class="chips-row"><li data-en="Learns fast">Apprend vite</li><li data-en="Adaptability">Capacité d'adaptation</li><li data-en="Positive leadership">Leadership positif</li><li data-en="Team spirit &amp; responsibility">Travail d'équipe &amp; responsabilité</li></ul></article>
+        </div>
+        <div class="dots" aria-hidden="true"></div>
+        <p class="hint" data-en="Watch the logos of my tools fly to the flame.">Regardez les logos de mes outils rejoindre la flamme.</p>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- FINANCE LAB -->
-<section id="finance" class="sec sec-dark finance">
+<!-- 4 · PROJETS : survol des 8 meilleurs -->
+<section id="projects" class="stage st-projects" data-sec="projects">
+  <div class="stick left">
+    <div class="wrap">
+      <div class="panel panel-proj" data-group="projects" data-n="8">
+        <div class="proj-top">
+          <div><p class="kicker" data-en="Selected work">Réalisations</p><h2 class="h3" data-en="My 8 best projects">Mes 8 meilleurs projets</h2></div>
+          <b class="count" id="proj-count">01<small> / 08</small></b>
+        </div>
+        <div class="beats" id="proj-beats"></div>
+        <div class="proj-foot">
+          <a class="btn btn-gold btn-sm" id="more-gh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-en="More projects on GitHub (16)">Plus de projets sur GitHub (16)</span></a>
+          <button class="btn btn-ghost btn-sm" data-open-world><span data-en="All 16 in 3D">Les 16 en 3D</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · FINANCE LAB : la Bourse -->
+<section id="finance" class="flow fl-finance" data-sec="finance">
   <div class="wrap">
+    <div class="panel panel-wide">
+      
     <p class="kicker reveal" data-en="Finance Lab">Finance Lab</p>
     <h2 class="h2 reveal" data-en="Markets, explained by simulation">Les marchés, expliqués par la simulation</h2>
     <p class="lead reveal" data-en="Three small interactive tools to show how I think about risk and data.">Trois petits outils interactifs pour montrer comment je raisonne sur le risque et les données.</p>
@@ -220,29 +202,36 @@
     <div class="lab reveal" id="lab-mc"></div>
     <div class="lab" id="lab-bs" hidden></div>
     <div class="lab" id="lab-bt" hidden></div>
+  
+    </div>
   </div>
 </section>
 
-<!-- PARCOURS -->
-<section id="journey" class="sec sec-light">
-  <div class="wrap">
-    <p class="kicker reveal" data-en="Journey">Parcours</p>
-    <h2 class="h2 reveal" data-en="Where I come from, where I am going">D'où je viens, où je vais</h2>
-    <ol class="timeline">
-      <li class="reveal"><span class="dot"></span><div><small data-en="Foundations">Bases</small><h3 data-en="Scientific baccalaureate (series D)">Baccalauréat scientifique (série D)</h3><p>Lycée Lysang, Lomé.</p></div></li>
-      <li class="reveal"><span class="dot"></span><div><small data-en="Skills">Compétences</small><h3 data-en="Certified diploma in IT &amp; Logistics">Diplôme certifié en Informatique et Logistique</h3><p>CEFOP-AV, Lomé.</p></div></li>
-      <li class="reveal"><span class="dot"></span><div><small data-en="Languages">Langues</small><h3 data-en="English certificate, level B2">Certificat d'anglais, niveau B2</h3><p>English Language Center, Lomé.</p></div></li>
-      <li class="reveal"><span class="dot"></span><div><small>Dev.zak</small><h3 data-en="Freelance Full Stack developer">Développeur Full Stack indépendant</h3><p data-en="Websites, online shops and management software for hotels, beauty, education and automotive clients in Lomé.">Sites web, boutiques en ligne et logiciels de gestion pour des clients de l'hôtellerie, de la beauté, de l'éducation et de l'automobile à Lomé.</p></div></li>
-      <li class="reveal now"><span class="dot"></span><div><small data-en="Today">Aujourd'hui</small><h3 data-en="Professional bachelor AI &amp; Big Data — 1st year">Licence professionnelle IA &amp; Big Data — 1<sup>re</sup> année</h3><p>ESGIS, Lomé.</p></div></li>
-      <li class="reveal goal"><span class="dot"></span><div><small data-en="Goal">Objectif</small><h3 data-en="Master's in quantitative finance">Master en finance quantitative</h3><p data-en="Then financial analyst, in the world of markets.">Puis analyste financier, dans l'univers des marchés.</p></div></li>
-    </ol>
+<!-- 6 · PARCOURS : un tour en voiture -->
+<section id="journey" class="stage st-journey" data-sec="journey">
+  <div class="stick left">
+    <div class="wrap">
+      <div class="panel panel-beats" data-group="journey" data-n="6">
+        <p class="kicker" data-en="Journey">Parcours</p>
+        <h2 class="h3" data-en="Where I come from, where I am going">D'où je viens, où je vais</h2>
+        <div class="beats">
+        <article class="beat on"><span class="num">01</span><div><small data-en="Foundations">Bases</small><h3 data-en="Scientific baccalaureate (series D)">Baccalauréat scientifique (série D)</h3><p>Lycée Lysang, Lomé.</p></div></article>
+        <article class="beat"><span class="num">02</span><div><small data-en="Skills">Compétences</small><h3 data-en="Certified diploma in IT &amp; Logistics">Diplôme certifié en Informatique et Logistique</h3><p>CEFOP-AV, Lomé.</p></div></article>
+        <article class="beat"><span class="num">03</span><div><small data-en="Languages">Langues</small><h3 data-en="English certificate, level B2">Certificat d'anglais, niveau B2</h3><p>English Language Center, Lomé.</p></div></article>
+        <article class="beat"><span class="num">04</span><div><small>Dev.zak</small><h3 data-en="Freelance Full Stack developer">Développeur Full Stack indépendant</h3><p data-en="Websites, online shops and management software for hotels, beauty, education and automotive clients in Lomé.">Sites web, boutiques en ligne et logiciels de gestion pour des clients de l'hôtellerie, de la beauté, de l'éducation et de l'automobile à Lomé.</p></div></article>
+        <article class="beat now"><span class="num">05</span><div><small data-en="Today">Aujourd'hui</small><h3 data-en="Professional bachelor AI &amp; Big Data — 1st year">Licence professionnelle IA &amp; Big Data — 1<sup>re</sup> année</h3><p>ESGIS, Lomé.</p></div></article>
+        <article class="beat goal"><span class="num">06</span><div><small data-en="Goal">Objectif</small><h3 data-en="Master's in quantitative finance">Master en finance quantitative</h3><p data-en="Then financial analyst, in the world of markets.">Puis analyste financier, dans l'univers des marchés.</p></div></article>
+        </div>
+        <div class="dots" aria-hidden="true"></div>
+      </div>
+    </div>
   </div>
 </section>
 
-<!-- CONTACT -->
-<section id="contact" class="sec sec-dark contact">
+<!-- 7 · CONTACT : coucher de soleil -->
+<section id="contact" class="flow fl-contact" data-sec="contact">
   <div class="wrap contact-grid">
-    <div>
+    <div class="panel">
       <p class="kicker reveal" data-en="Contact">Contact</p>
       <h2 class="h2 reveal" data-en="Let's talk">Parlons-en</h2>
       <p class="lead reveal" data-en="An internship, a work-study placement, a project? I read and answer every message.">Un stage, une alternance, un projet ? Je lis et je réponds à chaque message.</p>
@@ -258,13 +247,29 @@
         <a class="btn btn-ghost" href="assets/CV-Oumate-Razakou.pdf" download data-en="Download my CV">Télécharger mon CV</a>
       </div>
     </div>
-    <form id="contact-form" class="form reveal" autocomplete="on">
+    <div class="panel"><form id="contact-form" class="form reveal" autocomplete="on">
       <label><span data-en="Your name">Votre nom</span><input name="name" required autocomplete="name"></label>
       <label><span data-en="Your email">Votre email</span><input name="email" type="email" required autocomplete="email"></label>
       <label><span data-en="Message">Message</span><textarea name="msg" rows="5" required></textarea></label>
       <button class="btn btn-gold" type="submit"><span data-en="Send by email">Envoyer par email</span></button>
       <p class="small" data-en="This opens your email app with the message ready to send.">Cela ouvre votre application de messagerie avec le message prêt à envoyer.</p>
     </form>
+  </div>
+  </div>
+</section>
+
+<!-- 8 · LE MONDE : retour sur la plage -->
+<section id="world" class="stage st-world" data-sec="world">
+  <div class="stick left bottom">
+    <div class="wrap">
+      <div class="panel panel-world">
+        <p class="kicker" data-en="Interactive experience">Expérience interactive</p>
+        <h2 class="h2" data-en="Walk. Run. Jump. Drive.">Marche. Cours. Saute. Conduis.</h2>
+        <p class="lead" data-en="Now it is your turn. The whole island is yours: a beach, a pier, a ring road, and 16 buildings that are my projects. Meet my 3D character, jump in the car, switch between three cameras.">À vous de jouer. L'île entière est à vous : une plage, un ponton, une route en anneau et 16 bâtiments qui sont mes projets. Rencontrez mon personnage 3D, montez dans la voiture, changez entre trois caméras.</p>
+        <button class="btn btn-gold btn-lg" id="enter-world"><span data-en="Enter the 3D world">Entrer dans le monde 3D</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <p class="small" data-en="Keyboard: arrows or WASD · Shift to run · Space to jump · E to interact · C camera. On phones: touch controls appear on screen.">Clavier : flèches ou ZQSD · Maj pour courir · Espace pour sauter · E pour interagir · C caméra. Sur téléphone : des commandes tactiles s'affichent à l'écran.</p>
+      </div>
+    </div>
   </div>
 </section>
 </main>
@@ -276,20 +281,20 @@
   </div>
 </footer>
 
-
 <dialog id="credits" class="credits">
   <h3 data-en="Credits">Crédits</h3>
   <p data-en="The 3D world and the website are hand-coded (Three.js). Third-party assets used, with their licences:">Le monde 3D et le site sont codés à la main (Three.js). Éléments tiers utilisés, avec leur licence :</p>
   <ul>
     <li><strong data-en="Car model “CarConcept”">Modèle de voiture « CarConcept »</strong> — Eric Chadwick, Darmstadt Graphics Group · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noopener" data-en="source (Khronos glTF Sample Assets)">source (Khronos glTF Sample Assets)</a>. <span data-en="Modified: textures compressed, plate and colours changed, logos removed.">Modifié : textures compressées, plaque et couleurs changées, logos retirés.</span></li>
+    <li><strong data-en="Tool logos">Logos des outils</strong> — <a href="https://simpleicons.org" target="_blank" rel="noopener">Simple Icons</a> · <span data-en="CC0 icons; each logo belongs to its respective owner.">icônes CC0 ; chaque logo appartient à son propriétaire.</span></li>
     <li><strong>Three.js</strong>, <strong>GSAP</strong>, <strong>Lenis</strong> — <span data-en="MIT licences.">licences MIT.</span></li>
     <li><span data-en="Fonts: Cormorant Garamond and Inter (SIL Open Font Licence).">Polices : Cormorant Garamond et Inter (licence SIL Open Font).</span></li>
   </ul>
   <form method="dialog"><button class="btn btn-gold" data-en="Close">Fermer</button></form>
 </dialog>
 
-<!-- Monde 3D (plein écran) -->
-<div id="world-root" hidden aria-label="Monde 3D"></div>
+<!-- Le monde 3D : toujours là, derrière la page -->
+<div id="world-root" aria-label="Monde 3D"></div>
 
 </body>
 </html>
