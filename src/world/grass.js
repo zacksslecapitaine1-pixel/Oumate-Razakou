@@ -88,6 +88,37 @@ function patchMat(main, U) {
 
 function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
+
+const CELLS = 12;
+// Découpe une tuile de brins (qui suit la caméra) en cellules : seules celles qui sont dans le champ de la caméra sont dessinées.
+function makeCells({ P, BL, KD, idx, offA, seedA, N, Un, mat }) {
+  const buckets = Array.from({ length: CELLS * CELLS }, () => []);
+  for (let i = 0; i < N; i++) buckets[Math.min(CELLS - 1, Math.floor(offA[i * 2] * CELLS)) * CELLS + Math.min(CELLS - 1, Math.floor(offA[i * 2 + 1] * CELLS))].push(i);
+  const cells = [];
+  buckets.forEach((list, k) => {
+    if (!list.length) return;
+    const o = new Float32Array(list.length * 2), sd = new Float32Array(list.length); list.forEach((src, j) => { o[j * 2] = offA[src * 2]; o[j * 2 + 1] = offA[src * 2 + 1]; sd[j] = seedA[src]; });
+    const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', P); g.setAttribute('aBlade', BL); g.setAttribute('aKind', KD); g.setIndex(idx);
+    g.setAttribute('aOff', new THREE.InstancedBufferAttribute(o, 2)); g.setAttribute('aSeed', new THREE.InstancedBufferAttribute(sd, 1)); g.instanceCount = list.length;
+    const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.receiveShadow = false; m.userData.cell = [Math.floor(k / CELLS), k % CELLS]; cells.push(m);
+  });
+  const group = new THREE.Group(); cells.forEach((c) => group.add(c));
+  const fr = new THREE.Frustum(), sph = new THREE.Sphere(), M = new THREE.Matrix4();
+  const wrap = (c, cam, size) => c + Math.floor((cam - c) / size + 0.5) * size;
+  const update = (camera) => {
+    const size = Un.uSize.value, half = size / (2 * CELLS), rad = half * 1.5 + 1.6, cp = camera.position;
+    M.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); fr.setFromProjectionMatrix(M);
+    for (const m of cells) {
+      const cx = wrap(((m.userData.cell[0] + 0.5) / CELLS) * size, cp.x, size), cz = wrap(((m.userData.cell[1] + 0.5) / CELLS) * size, cp.z, size);
+      const d = Math.hypot(cx - cp.x, cz - cp.z);
+      if (d > size * 0.5 + rad) { m.visible = false; continue; }
+      sph.center.set(cx, 2.5, cz); sph.radius = rad + 4;
+      m.visible = d < rad + 2 || fr.intersectsSphere(sph);
+    }
+  };
+  return { group, update };
+}
+
 export function buildGrass({ lite = false, mask }) {
   const group = new THREE.Group();
   const size = lite ? 42 : 62;
@@ -103,16 +134,12 @@ export function buildGrass({ lite = false, mask }) {
       for (const [sx, sy] of vs) { pos.push(sx, sy, 0); bl.push(ox, oz, yaw, hs); }
       if (tri) idx.push(base, base + 1, base + 2); else idx.push(base, base + 1, base + 2, base + 1, base + 3, base + 2, base + 2, base + 3, base + 4);
     }
-    const g = new THREE.InstancedBufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aBlade', new THREE.Float32BufferAttribute(bl, 4)); g.setAttribute('aKind', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3), 1));
-    g.setIndex(idx);
-    const off = new Float32Array(N * 2), seedA = new Float32Array(N); for (let i = 0; i < N; i++) { off[i * 2] = rr(); off[i * 2 + 1] = rr(); seedA[i] = rr(); }
-    g.setAttribute('aOff', new THREE.InstancedBufferAttribute(off, 2)); g.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seedA, 1)); g.instanceCount = N;
-    const Un = { ...U, uSize: { value: sz } };
-    const mesh = new THREE.Mesh(g, patchMat(main, Un)); mesh.frustumCulled = false; mesh.receiveShadow = false; return mesh;
+    const P = new THREE.Float32BufferAttribute(pos, 3), BL = new THREE.Float32BufferAttribute(bl, 4), KD = new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3), 1);
+    const offA = new Float32Array(N * 2), seedA = new Float32Array(N); for (let i = 0; i < N; i++) { offA[i * 2] = rr(); offA[i * 2 + 1] = rr(); seedA[i] = rr(); }
+    const Un = { ...U, uSize: { value: sz } }, mat = patchMat(main, Un);
+    return makeCells({ P, BL, KD, idx, offA, seedA, N, Un, mat });
   };
-  group.add(makeTufts({ B: lite ? 3 : 5, N: lite ? 9000 : 34000, tri: false, size, main: GRASS_MAIN, seed: 7 }));
-  group.add(makeTufts({ B: lite ? 3 : 4, N: lite ? 9000 : 26000, tri: true, size: lite ? 16 : 22, main: GRASS_NEAR, seed: 19 }));
+  const systems = [makeTufts({ B: lite ? 3 : 5, N: lite ? 9000 : 34000, tri: false, size, main: GRASS_MAIN, seed: 7 }), makeTufts({ B: lite ? 3 : 4, N: lite ? 9000 : 26000, tri: true, size: lite ? 16 : 22, main: GRASS_NEAR, seed: 19 })];
 
   // fleurs : tige + petite corolle
   if (!lite) {
@@ -123,11 +150,9 @@ export function buildGrass({ lite = false, mask }) {
     const c0 = fp.length / 3; fp.push(0, 1, 0); fb.push(0, 0, 0, 1); fk.push(1);
     for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; fp.push(Math.cos(a), 1, Math.sin(a)); fb.push(0, 0, 0, 1); fk.push(1); }
     for (let k = 0; k < 8; k++) fi.push(c0, c0 + 1 + k, c0 + 1 + ((k + 1) % 8));
-    const fg = new THREE.InstancedBufferGeometry();
-    fg.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3)); fg.setAttribute('aBlade', new THREE.Float32BufferAttribute(fb, 4)); fg.setAttribute('aKind', new THREE.Float32BufferAttribute(fk, 1)); fg.setIndex(fi);
     const fo = new Float32Array(FN * 2), fs = new Float32Array(FN); for (let i = 0; i < FN; i++) { fo[i * 2] = r(); fo[i * 2 + 1] = r(); fs[i] = r(); }
-    fg.setAttribute('aOff', new THREE.InstancedBufferAttribute(fo, 2)); fg.setAttribute('aSeed', new THREE.InstancedBufferAttribute(fs, 1)); fg.instanceCount = FN;
-    const fm = new THREE.Mesh(fg, patchMat(FLOWER_MAIN, U)); fm.frustumCulled = false; group.add(fm);
+    systems.push(makeCells({ P: new THREE.Float32BufferAttribute(fp, 3), BL: new THREE.Float32BufferAttribute(fb, 4), KD: new THREE.Float32BufferAttribute(fk, 1), idx: fi, offA: fo, seedA: fs, N: FN, Un: U, mat: patchMat(FLOWER_MAIN, U) }));
   }
-  return { group, update(time, cam) { U.uTime.value = time; U.uCam.value.copy(cam); } };
+  systems.forEach((sy) => group.add(sy.group));
+  return { group, update(time, camera) { U.uTime.value = time; U.uCam.value.copy(camera.position); for (const sy of systems) sy.update(camera); } };
 }

@@ -1,7 +1,7 @@
 // Palmiers, buissons, rochers, lampadaires, plage et ponton.
 import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { heightAt, distToRoads, coastR, beachW, ROAD_H, PLAZA_R, RING_R, LOT_Z, ringAt } from './terrain.js';
+import { heightAt, distToRoads, coastR, beachW, ROAD_H, PLAZA_R, LOT_Z, RING, SPOKES, JUNCTIONS, inCity } from './terrain.js';
 
 export function mulberry(seed) { let a = seed >>> 0; return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
 
@@ -22,9 +22,9 @@ class GB {
   geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setIndex(this.i); g.computeVertexNormals(); return g; }
 }
 
-function palmGeometry() {
+function palmGeometry(q = 0) {
   const b = new GB(), trunkA = new THREE.Color('#7b5a3a'), trunkB = new THREE.Color('#5a4128'), g1 = new THREE.Color('#2f6b2a'), g2 = new THREE.Color('#7fb23d'), g3 = new THREE.Color('#1d4d22');
-  const H = 7.6, SEG = 9, SIDES = 7, bend = 1.3; const rows = [];
+  const H = 7.6, SEG = [9, 6, 4][q], SIDES = [7, 6, 5][q], bend = 1.3; const rows = [];
   for (let s = 0; s <= SEG; s++) {
     const t = s / SEG, r = 0.30 - 0.14 * t, cx = bend * t * t, y = H * t, row = [];
     for (let k = 0; k < SIDES; k++) { const a = (k / SIDES) * Math.PI * 2; row.push(b.v(cx + Math.cos(a) * r, y, Math.sin(a) * r, s % 2 ? trunkA : trunkB)); }
@@ -32,7 +32,7 @@ function palmGeometry() {
   }
   for (let s = 0; s < SEG; s++) for (let k = 0; k < SIDES; k++) { const a = rows[s][k], c = rows[s][(k + 1) % SIDES], d = rows[s + 1][k], e = rows[s + 1][(k + 1) % SIDES]; b.tri(a, c, d); b.tri(c, e, d); }
   const topX = bend, topY = H;
-  const FR = 13, L = 4.6, RW = 12;
+  const FR = [13, 10, 8][q], L = 4.6, RW = [12, 7, 4][q];
   const rach = new THREE.Color('#5b7a2a'), leafA = new THREE.Color('#1f5a26'), leafB = new THREE.Color('#6aa83a'), leafC = new THREE.Color('#9bc34a');
   for (let f = 0; f < FR; f++) {
     const phi = (f / FR) * Math.PI * 2 + (f % 2) * 0.22 + Math.sin(f * 2.3) * 0.12, dx = Math.cos(phi), dz = Math.sin(phi), px = -dz, pz = dx;
@@ -67,10 +67,26 @@ function palmGeometry() {
   return b.geo();
 }
 
+
+/* Découpe un grand ensemble d'instances en morceaux spatiaux : seuls les morceaux visibles sont dessinés,
+   et les morceaux éloignés utilisent une géométrie plus simple. */
+function chunkInstances({ levels, mat, mats, cell = 60, pad = 3 }) {
+  // levels : [{ geo, dist, shadow }] du plus détaillé au plus simple ; dist = distance maximale d'utilisation (Infinity pour le dernier)
+  const group = new THREE.Group(), cells = new Map(), pos = new THREE.Vector3();
+  mats.forEach((m) => { pos.setFromMatrixPosition(m); const k = Math.floor(pos.x / cell) + ',' + Math.floor(pos.z / cell); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(m); });
+  const chunks = [];
+  for (const list of cells.values()) {
+    const meshes = levels.map((lv) => { const im = new THREE.InstancedMesh(lv.geo, mat, list.length); list.forEach((m, i) => im.setMatrixAt(i, m)); im.instanceMatrix.needsUpdate = true; im.castShadow = !!lv.shadow; im.computeBoundingSphere(); im.boundingSphere.radius += pad; im.visible = false; group.add(im); return im; });
+    chunks.push({ meshes, c: meshes[0].boundingSphere.center, r: meshes[0].boundingSphere.radius });
+  }
+  const update = (cam) => { for (const k of chunks) { const d = Math.hypot(k.c.x - cam.x, k.c.z - cam.z) - k.r; let lvl = levels.length - 1; for (let i = 0; i < levels.length; i++) if (d < levels[i].dist) { lvl = i; break; } k.meshes.forEach((m, i) => { m.visible = i === lvl; }); } };
+  return { group, update, chunks };
+}
+
 export function buildNature({ lite = false, avoid = [], seed = 11 } = {}) {
   const rng = mulberry(seed); const group = new THREE.Group(); const colliders = []; const uTime = { value: 0 };
   const okSpot = (x, z, rad, minRoad = 8) => {
-    if (Math.hypot(x, z) < PLAZA_R + 8) return false;
+    if (Math.hypot(x, z) < PLAZA_R + 8 || inCity(x, z, 14)) return false;
     if (distToRoads(x, z) < minRoad) return false;
     if (Math.hypot(x, z - LOT_Z) < 18) return false;
     if (Math.abs(x) < 7 && z > PIER.z0 - 14) return false;
@@ -86,9 +102,18 @@ export function buildNature({ lite = false, avoid = [], seed = 11 } = {}) {
       float ph = instanceMatrix[3].x*0.13 + instanceMatrix[3].z*0.09; float hh = max(position.y-5.5,0.0);
       transformed.x += sin(uTime*1.3+ph)*hh*0.05 + sin(uTime*2.7+ph*2.0)*hh*hh*0.012; transformed.z += cos(uTime*1.1+ph)*hh*0.045;`);
   };
-  const palmGeo = palmGeometry(); const NP = lite ? 90 : 190; const palms = new THREE.InstancedMesh(palmGeo, palmMat, NP); palms.castShadow = !lite; palms.frustumCulled = false;
+  // points le long des rues : [x, z, tx, tz] tous les `step` m (hors carrefours et place)
+  const alongStreets = (step, fn, offset = 0) => {
+    const nearJ = (x, z) => JUNCTIONS.some((j) => Math.hypot(j.x - x, j.z - z) < 12) || Math.hypot(x, z) < PLAZA_R + 4 || Math.hypot(x, z - LOT_Z) < 22;
+    const walk = (poly, closed) => { let acc = offset; const n = poly.length; for (let i = 0; i < (closed ? n : n - 1); i++) { const a = poly[i], b = poly[(i + 1) % n], l = a.distanceTo(b), tx = (b.x - a.x) / l, tz = (b.y - a.y) / l; let d = step - (acc % step); if (acc % step === 0) d = 0; for (let t = d; t < l; t += step) { const x = a.x + tx * t, z = a.y + tz * t; if (!nearJ(x, z)) fn(x, z, tx, tz, poly); } acc += l; } };
+    walk(RING, true); SPOKES.forEach((sp) => walk(sp, false));
+  };
+  const avenuePalms = [];
+  alongStreets(lite ? 36 : 18, (x, z, tx, tz, poly) => { const main = poly === RING || (Math.abs(x) < 1 || Math.abs(z) < 1); if (!main) return; const side = poly === RING ? 1 : (avenuePalms.length % 2 ? 1 : -1); const lat = 7.2 * (poly === RING ? -1 : side); avenuePalms.push([x - tz * lat, z + tx * lat]); }, 9);
+  const NP = (lite ? 90 : 190) + avenuePalms.length; const palmM4 = []; const palms = { setMatrixAt: (i, m) => { palmM4[i] = m.clone(); } };
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), ps = new THREE.Vector3();
   let np = 0, tries = 0;
+  for (const [x, z] of avenuePalms) { const sc0 = 0.95 + rng() * 0.3; ps.set(x, heightAt(x, z) + 0.02, z); e.set((rng() - 0.5) * 0.06, rng() * 6.28, (rng() - 0.5) * 0.06); q.setFromEuler(e); sc.set(sc0, sc0, sc0); m4.compose(ps, q, sc); palms.setMatrixAt(np++, m4); colliders.push({ t: 'c', x, z, r: 0.55 }); }
   while (np < NP && tries++ < 6000) {
     const beach = rng() < 0.62; let x, z;
     if (beach) { const th = rng() * Math.PI * 2, R = coastR(th), bw = beachW(th), ee = 6 + rng() * (bw + 30); x = Math.cos(th) * (R - ee); z = Math.sin(th) * (R - ee); }
@@ -97,7 +122,8 @@ export function buildNature({ lite = false, avoid = [], seed = 11 } = {}) {
     const s = 0.8 + rng() * 0.55; ps.set(x, h - 0.1, z); e.set((rng() - 0.5) * 0.12, rng() * 6.28, (rng() - 0.5) * 0.12); q.setFromEuler(e); sc.set(s, s * (0.9 + rng() * 0.3), s);
     m4.compose(ps, q, sc); palms.setMatrixAt(np++, m4); colliders.push({ t: 'c', x, z, r: 0.55 });
   }
-  palms.count = np; group.add(palms);
+  const palmSys = chunkInstances({ levels: [{ geo: palmGeometry(0), dist: 55, shadow: !lite }, { geo: palmGeometry(1), dist: 130, shadow: false }, { geo: palmGeometry(2), dist: Infinity, shadow: false }], mat: palmMat, mats: palmM4.slice(0, np), cell: 60, pad: 4.5 });
+  group.add(palmSys.group);
 
   /* buissons */
   const bushGeo = new THREE.IcosahedronGeometry(1, 1); const bushMat = new THREE.MeshStandardMaterial({ color: '#3e7a35', roughness: 0.95, flatShading: true });
@@ -122,9 +148,8 @@ export function buildNature({ lite = false, avoid = [], seed = 11 } = {}) {
 
   /* lampadaires */
   const lampPositions = [];
-  for (let i = 0; i < 26; i++) { const p = ringAt((i / 26) * 1400, 6.6); lampPositions.push({ x: p.x, z: p.z }); }
+  { let k = 0; alongStreets(lite ? 36 : 26, (x, z, tx, tz) => { const lat = (k++ % 2 ? 5.9 : -5.9); lampPositions.push({ x: x - tz * lat, z: z + tx * lat }); }, 0); }
   for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; lampPositions.push({ x: Math.cos(a) * (PLAZA_R - 4), z: Math.sin(a) * (PLAZA_R - 4) }); }
-  for (let i = 0; i < 6; i++) lampPositions.push({ x: i % 2 ? 6.5 : -6.5, z: 160 + i * 6 + (LOT_Z - 200) * 0.3 });
   const poleGeo = new THREE.CylinderGeometry(0.1, 0.14, 6.4, 8); poleGeo.translate(0, 3.2, 0);
   const poles = new THREE.InstancedMesh(poleGeo, new THREE.MeshStandardMaterial({ color: '#1c2638', metalness: 0.6, roughness: 0.5 }), lampPositions.length);
   const lampMat = new THREE.MeshStandardMaterial({ color: '#fff3d1', emissive: '#ffd58a', emissiveIntensity: 0.1, roughness: 0.4 });
@@ -203,5 +228,5 @@ export function buildNature({ lite = false, avoid = [], seed = 11 } = {}) {
   [[-520, -300, 150, 70], [610, -120, 190, 90], [-380, 560, 120, 52], [300, 640, 170, 74], [-700, 150, 170, 80]].forEach(([x, z, r, h], i) => { const m = new THREE.Mesh(islGeo(r, h, i * 1.7), iMat); m.position.set(x, -2, z); m.rotation.y = i; isl.add(m); });
   group.add(isl);
 
-  return { group, colliders, uTime, lampMat, lampPositions };
+  return { group, colliders, uTime, lampMat, lampPositions, update: (cam) => palmSys.update(cam) };
 }

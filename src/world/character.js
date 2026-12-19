@@ -205,7 +205,7 @@ function buildHead(detail, texW, texH, shellDetail, cell) {
 export function createCharacter({ seated = false, lite = false } = {}) {
   const t0 = performance.now();
   const root = new THREE.Group(); root.name = 'oumate';
-  const rig = new THREE.Group(); rig.scale.setScalar(0.95); root.add(rig);
+  const rig = new THREE.Group(); rig.scale.setScalar(0.9); root.add(rig);
   const std = (o) => new THREE.MeshStandardMaterial(o);
   const twillA = twill('#ffffff', '#c9c9c9'), twillB = twill('#ffffff', '#c9c9c9');
   const skin = std({ color: '#80563a', roughness: 0.55, metalness: 0, emissive: '#2a1208', emissiveIntensity: 0.35 });
@@ -223,7 +223,7 @@ export function createCharacter({ seated = false, lite = false } = {}) {
   /* bassin et torse */
   const hips = new THREE.Group(); hips.position.y = 0.96; rig.add(hips);
   const torso = new THREE.Group(); hips.add(torso);
-  const shirtR = [ring(0.02, 0.138, 0.094), ring(0.10, 0.136, 0.092), ring(0.24, 0.143, 0.097), ring(0.38, 0.158, 0.104), ring(0.45, 0.168, 0.104), ring(0.50, 0.172, 0.098), ring(0.535, 0.146, 0.088), ring(0.572, 0.098, 0.074), ring(0.608, 0.076, 0.072), ring(0.64, 0.069, 0.069), ring(0.668, 0.068, 0.068)];
+  const shirtR = [ring(0.02, 0.128, 0.090), ring(0.10, 0.126, 0.089), ring(0.24, 0.139, 0.096), ring(0.38, 0.167, 0.106), ring(0.45, 0.183, 0.108), ring(0.50, 0.187, 0.101), ring(0.535, 0.160, 0.090), ring(0.572, 0.104, 0.075), ring(0.608, 0.078, 0.072), ring(0.64, 0.069, 0.069), ring(0.668, 0.068, 0.068)];   // buste en V : épaules larges, taille fine
   torso.add(mesh(loft(shirtR, { segs: 40, sub: 3, capA: true }), shirt));
   const vestBase = grow(shirtR, 0.009);
   // gilet : haut en V, bretelles, emmanchures, bas pointu — découpés par l'angle θ
@@ -247,14 +247,14 @@ export function createCharacter({ seated = false, lite = false } = {}) {
   for (let i = 0; i < 3; i++) { const y = 0.10 + i * 0.07, p = profileAt(vestBase, y), x = 0.039; const b = mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 0.004, 14), btnM, x, y, p.cz + p.rz * Math.sqrt(Math.max(0, 1 - (x / p.rx) ** 2)) + 0.002, false); b.rotation.x = Math.PI / 2 - 0.08; torso.add(b); }
   for (const s of [-1, 1]) { const y = 0.16, p = profileAt(vestBase, y), x = s * 0.082, z = p.cz + p.rz * Math.sqrt(Math.max(0, 1 - (x / p.rx) ** 2)) + 0.001; const w = mesh(new THREE.BoxGeometry(0.06, 0.006, 0.005), std({ color: '#0a1329', roughness: 0.8 }), x, y, z, false); w.rotation.set(-0.1, s * -0.06, s * 0.08); torso.add(w); }
   // ceinture + boucle
-  torso.add(mesh(loft([ring(0.005, 0.156, 0.105), ring(0.05, 0.156, 0.105)], { segs: 40, sub: 1, capA: true, capB: true }), rubber));
+  torso.add(mesh(loft([ring(0.005, 0.146, 0.100), ring(0.05, 0.146, 0.100)], { segs: 40, sub: 1, capA: true, capB: true }), rubber));
   torso.add(mesh(new THREE.BoxGeometry(0.032, 0.03, 0.006), steel, 0, 0.0275, 0.1068, false));
   // bassin (pantalon)
-  torso.add(mesh(loft([ring(0.052, 0.152, 0.101), ring(-0.02, 0.172, 0.101), ring(-0.065, 0.152, 0.088), ring(-0.115, 0.085, 0.058)], { segs: 36, sub: 3, capB: true }), trousers));
+  torso.add(mesh(loft([ring(0.052, 0.146, 0.098), ring(-0.02, 0.170, 0.101), ring(-0.065, 0.152, 0.088), ring(-0.115, 0.085, 0.058)], { segs: 36, sub: 3, capB: true }), trousers));
 
   /* cou et tête */
   torso.add(mesh(loft([ring(0.50, 0.064, 0.065), ring(0.60, 0.059, 0.060), ring(0.72, 0.057, 0.059, 0, 0.004)], { segs: 20, sub: 2 }), std({ color: '#6c4531', roughness: 0.55 }), 0, 0, 0, false));
-  const head = new THREE.Group(); head.position.set(0, 0.779, 0.006); torso.add(head);
+  const head = new THREE.Group(); head.position.set(0, 0.787, 0.006); head.scale.setScalar(1.12); torso.add(head);
   const H = seated ? buildHead(18, 256, 128, 26, 0.011) : lite ? buildHead(30, 512, 256, 44, 0.0075) : buildHead(64, 1024, 512, 64, 0.0062);   // le conducteur (vu de loin) est en basse définition
   const skull = mesh(H.g, std({ map: H.tex, roughness: 0.52, metalness: 0, emissive: '#2a1208', emissiveIntensity: 0.3 }), 0, 0, 0, false); head.add(skull);
   // oreilles
@@ -292,7 +292,7 @@ export function createCharacter({ seated = false, lite = false } = {}) {
     return h;
   };
   for (const s of [-1, 1]) {
-    const sh = new THREE.Group(); sh.position.set(s * 0.19, 0.478, 0); torso.add(sh);
+    const sh = new THREE.Group(); sh.position.set(s * 0.204, 0.478, 0); torso.add(sh);
     sh.add(mesh(new THREE.SphereGeometry(0.0468, 16, 12), shirt, 0, 0, 0));
     sh.add(mesh(loft([ring(0.0, 0.046, 0.046), ring(-0.09, 0.047, 0.046), ring(-0.2, 0.043, 0.043), ring(-0.3, 0.04, 0.04)], { segs: 20, sub: 2 }), shirt));
     const el = new THREE.Group(); el.position.set(0, -0.3, 0); sh.add(el);
@@ -339,33 +339,93 @@ export function createCharacter({ seated = false, lite = false } = {}) {
   }
   if (seated) { legs[-1].hip.rotation.x = -1.45; legs[1].hip.rotation.x = -1.45; legs[-1].kn.rotation.x = 1.5; legs[1].kn.rotation.x = 1.5; }
 
-  /* animation (même interface qu'avant) */
-  let phase = 0, lastSign = 1, t = 0;
+  /* animation : marche / course / saut avec jambes à cinématique inverse (les pieds restent posés au sol) */
+  const L1 = 0.46, L2 = 0.4356, LMAX = L1 + L2, HA = 0.0645;   // cuisse, mollet, hauteur de la cheville au-dessus du sol
+  const clampN = (v, a, b) => Math.min(b, Math.max(a, v)), sstep = (a, b, x) => smooth((x - a) / (b - a));
+  const G = { phase: 0, gait: 0, D: LMAX, lastU: [0, 0], crouch: 0, wasGround: true, lastVy: 0, air: 0, lean: 0, roll: 0, t: 0, prevSp: 0, look: 0 };
+  const solveLeg = (leg, tz, ty, pitch) => {   // (tz,ty) : position de la cheville par rapport à la hanche (avant, haut)
+    let d = Math.hypot(tz, ty); const md = LMAX * 0.9995; if (d > md) { tz *= md / d; ty *= md / d; d = md; }
+    const flex = Math.PI - Math.acos(clampN((L1 * L1 + L2 * L2 - d * d) / (2 * L1 * L2), -1, 1));
+    const beta = Math.acos(clampN((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1)), alpha = Math.atan2(tz, -ty) + beta;
+    return [-alpha, flex, pitch + alpha - flex];
+  };
+  const pitchAt = (u, ds, k) => {
+    const toe = 0.45 + 0.25 * k;
+    if (u < ds) { const q = u / ds; return q < 0.14 ? lerp(-0.22, 0, q / 0.14) : q < 0.68 ? 0 : lerp(0, toe, smooth((q - 0.68) / 0.32)); }
+    const w = (u - ds) / (1 - ds); return lerp(toe, -0.22, smooth(Math.min(1, w * 1.25)));
+  };
+  const setLeg = (L, ang) => { L.hip.rotation.x = ang[0]; L.kn.rotation.x = ang[1]; L.foot.rotation.x = ang[2]; };
   const api = {
-    root, head, torso, hips, legs, arms,
-    pose({ dt, speed, run, grounded, vy, onStep }) {
-      t += dt; const sp = Math.min(speed, 16); const amp = Math.min(1, sp / 5) * (run ? 1 : 0.75);
-      phase += dt * (3.6 + sp * 0.72) * (sp > 0.2 ? 1 : 0);
-      const s = Math.sin(phase), c = Math.cos(phase);
-      if (grounded && sp > 0.6) { const sg = Math.sign(s); if (sg !== lastSign) { lastSign = sg; onStep && onStep(sp); } }
-      const swing = 0.65 * amp + (run ? 0.35 : 0);
-      if (!grounded) {
-        const up = vy > 0 ? 1 : 0.4;
-        legs[-1].hip.rotation.x = -0.9 * up; legs[1].hip.rotation.x = 0.3; legs[-1].kn.rotation.x = 1.2 * up; legs[1].kn.rotation.x = 0.4;
-        arms[-1].sh.rotation.x = -2.2 * up; arms[1].sh.rotation.x = -1.9 * up; arms[-1].el.rotation.x = -0.4; arms[1].el.rotation.x = -0.4;
-        torso.rotation.x = 0.05;
-      } else {
-        legs[-1].hip.rotation.x = s * swing; legs[1].hip.rotation.x = -s * swing;
-        legs[-1].kn.rotation.x = Math.max(0, -c) * swing * 1.2 + (run ? 0.2 * amp : 0); legs[1].kn.rotation.x = Math.max(0, c) * swing * 1.2 + (run ? 0.2 * amp : 0);
-        legs[-1].foot.rotation.x = -legs[-1].kn.rotation.x * 0.35 + Math.max(0, s) * swing * 0.2; legs[1].foot.rotation.x = -legs[1].kn.rotation.x * 0.35 + Math.max(0, -s) * swing * 0.2;
-        arms[-1].sh.rotation.x = -s * swing * 0.9; arms[1].sh.rotation.x = s * swing * 0.9;
-        arms[-1].el.rotation.x = -0.15 - (run ? 1.0 * amp : 0.2 * amp); arms[1].el.rotation.x = -0.15 - (run ? 1.0 * amp : 0.2 * amp);
-        torso.rotation.x = (run ? 0.2 : 0.04) * amp; torso.rotation.z = s * 0.04 * amp; torso.rotation.y = -s * 0.1 * amp;
-        const br = Math.sin(t * 1.8) * 0.012 * (1 - amp); torso.scale.set(1 + br, 1 + br * 0.5, 1 + br);
-        if (sp < 0.3) { arms[-1].sh.rotation.x = Math.sin(t * 0.9) * 0.03; arms[1].sh.rotation.x = -Math.sin(t * 0.9) * 0.03; arms[-1].sh.rotation.z = 0.05; arms[1].sh.rotation.z = -0.05; head.rotation.y = Math.sin(t * 0.5) * 0.25; legs[-1].foot.rotation.x = legs[1].foot.rotation.x = 0; } else head.rotation.y *= 0.9;
+    root, rig, head, torso, hips, legs, arms,
+    pose({ dt, speed, run, grounded, vy, turn = 0, onStep }) {
+      G.t += dt; const t = G.t, sp = Math.min(speed, 18);
+      // ----- paramètres de la foulée selon la vitesse -----
+      const rk = sstep(2.6, 6.8, sp) * (run || sp > 8.5 ? 1 : 0.9), rk2 = sstep(8, 15, sp);
+      const ds = lerp(0.62, 0.36, rk) - 0.06 * rk2, S = lerp(0.33, 0.47, rk) + 0.07 * rk2, lift = lerp(0.075, 0.2, rk) + 0.05 * rk2;
+      const f = sp > 0.25 ? clampN((sp * ds) / (2 * S), 0.6, 3.5) : 0;
+      if (grounded) G.phase = (G.phase + dt * f) % 1;
+      G.gait += ((grounded && sp > 0.35 ? 1 : 0) - G.gait) * (1 - Math.exp(-dt * 12));
+      const gk = smooth(G.gait);
+      // atterrissage : on plie les jambes selon la vitesse de chute
+      if (grounded && !G.wasGround) G.crouch = clampN(-G.lastVy / 13, 0.12, 1);
+      G.wasGround = grounded; G.lastVy = vy; G.crouch *= Math.exp(-dt * 6.5);
+      G.air += ((grounded ? 0 : 1) - G.air) * (1 - Math.exp(-dt * (grounded ? 16 : 22)));
+      // ----- cibles des pieds -----
+      const tg = [], dEff = LMAX * 0.996 - 0.04 * rk;
+      let Dm = 9; const stance = [false, false];
+      [-1, 1].forEach((sd, i) => {
+        const u = (G.phase + (i ? 0.5 : 0)) % 1; let z, y;
+        if (u < ds) { z = S - 2 * S * (u / ds); y = 0; stance[i] = true; }
+        else {
+          const w = (u - ds) / (1 - ds), m = -2 * S * (1 - ds) / ds * 0.55, h00 = 2 * w ** 3 - 3 * w * w + 1, h10 = w ** 3 - 2 * w * w + w, h01 = -2 * w ** 3 + 3 * w * w, h11 = w ** 3 - w * w;
+          z = h00 * -S + h10 * m + h01 * S + h11 * m; y = lift * Math.sin(Math.PI * Math.pow(w, 0.78));
+        }
+        const pitch = pitchAt(u, ds, rk), raise = (pitch > 0 ? pitch * 0.16 : -pitch * 0.05);
+        tg[i] = { u, z: z * gk, y: (y + raise) * gk, pitch: pitch * gk, st: u < ds };
+        if (G.lastU[i] > 0.7 && u < 0.3 && grounded && G.gait > 0.4 && onStep) onStep(sp);
+        G.lastU[i] = u;
+        if (stance[i]) { const q = u / ds, dl = Math.sqrt(Math.max(0.04, dEff * dEff - z * z)) + raise * gk - 0.026 * Math.sin(Math.PI * q) * (1 - 0.5 * rk); Dm = Math.min(Dm, lerp(LMAX, dl, gk)); }
+      });
+      let Dt = Dm < 9 ? Dm : LMAX * (0.93 + 0.05 * Math.sin(G.phase * 6.28));    // en vol (course) : jambes pliées
+      if (gk < 0.99 && Dm >= 9) Dt = lerp(LMAX * 0.995, Dt, gk);
+      Dt = Math.min(LMAX * 0.998, Dt) - G.crouch * 0.2 - (1 - gk) * 0.004;
+      G.D += (Dt - G.D) * (1 - Math.exp(-dt * 38));
+      const D = G.D;
+      // ----- jambes au sol -----
+      const gl = {}; [-1, 1].forEach((sd, i) => { gl[sd] = solveLeg(legs[sd], tg[i].z, -(D - tg[i].y), tg[i].pitch); });
+      // ----- pose en l'air -----
+      const up = clampN(vy / 8, -1, 1);
+      const al = { [-1]: [-(0.95 - 0.25 * (1 - up)), 1.35 - 0.3 * (1 - up), 0.35], 1: [0.25 + 0.2 * (1 - up), 0.55, 0.5] };
+      for (const sd of [-1, 1]) setLeg(legs[sd], gl[sd].map((v, k) => lerp(v, al[sd][k], G.air)));
+      // ----- bassin, buste, tête -----
+      const zA = tg[0].z / S, zB = tg[1].z / S;            // -1 : jambe gauche, +1 : droite
+      const yawP = -(zB - zA) * 0.5 * lerp(0.07, 0.14, rk) * gk;
+      const dv = (sp - G.prevSp) / Math.max(dt, 1e-3); G.prevSp = sp;
+      const leanT = (0.05 + 0.3 * rk + 0.012 * clampN(dv, -8, 12)) * gk + G.crouch * 0.35 - G.air * 0.06 * (vy < 0 ? 1 : 0);
+      G.lean += (leanT - G.lean) * (1 - Math.exp(-dt * 8));
+      const rollT = clampN(-turn * Math.min(sp, 12) * 0.014, -0.3, 0.3); G.roll += (rollT - G.roll) * (1 - Math.exp(-dt * 6));
+      const br = Math.sin(t * 1.8) * 0.012 * (1 - gk);
+      hips.position.y = HA + D; hips.position.x = 0;
+      hips.rotation.y = yawP; hips.rotation.z = 0.5 * Math.sin(G.phase * 6.2832 + 0.2) * 0.05 * gk;
+      torso.rotation.x = G.lean; torso.rotation.y = -1.7 * yawP; torso.rotation.z = -0.8 * hips.rotation.z + Math.sin(G.phase * 6.2832) * 0.025 * gk;
+      torso.scale.set(1 + br, 1 + br * 0.5, 1 + br); rig.rotation.z = G.roll; rig.rotation.x = 0;
+      // ----- bras -----
+      const k = lerp(0.42, 1.0, rk) * gk, el0 = lerp(0.2, 1.2, rk);
+      for (const sd of [-1, 1]) {
+        const i = sd === -1 ? 0 : 1, zz = tg[i].z / S;                 // bras du même côté : opposé à la jambe
+        let shx = k * zz * 0.9 + (1 - gk) * (Math.sin(t * 0.9 + (sd > 0 ? 3.14 : 0)) * 0.03 - 0.02);
+        let elx = -(el0 * gk + 0.14 * (1 - gk)) - 0.32 * rk * Math.max(0, -shx);
+        let shz = sd * (0.06 + 0.05 * rk) * 1;
+        const ax = sd === -1 ? -2.3 + 0.35 * (1 - up) : -1.9 + 0.35 * (1 - up);   // saut : bras en l'air
+        shx = lerp(shx, ax, G.air * 0.9) + G.crouch * 0.5; elx = lerp(elx, -0.55, G.air); shz = lerp(shz, sd * 0.55, G.air);
+        arms[sd].sh.rotation.x = shx; arms[sd].sh.rotation.z = shz; arms[sd].el.rotation.x = elx;
       }
-      hips.position.y = 0.96 + (grounded ? Math.abs(Math.cos(phase)) * 0.045 * amp : 0);
+      // tête : stabilisée, petits regards à l'arrêt
+      const glance = Math.sin(t * 0.5) * 0.28 * (1 - gk), tilt = Math.sin(t * 0.31) * 0.03;
+      head.rotation.y += ((glance + turn * 0.05 * gk) - head.rotation.y) * (1 - Math.exp(-dt * 5));
+      head.rotation.x = -G.lean * 0.7 + tilt * (1 - gk) + (G.air ? 0.1 * G.air : 0); head.rotation.z = -G.roll * 0.4;
     },
+    reset() { G.phase = 0; G.gait = 0; G.D = LMAX; G.crouch = 0; G.air = 0; G.wasGround = true; },
     sit() {},
   };
   rig.traverse((o) => { if (o.isMesh && o.castShadow === undefined) o.castShadow = true; });

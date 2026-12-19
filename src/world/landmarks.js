@@ -1,21 +1,27 @@
 // Les bâtiments : un par projet, plus la tour centrale, la bourse et le kiosque de contact.
 import * as THREE from 'three';
 import { PROJECTS } from '../data.js';
-import { heightAt, ROAD_H } from './terrain.js';
+import { ROAD_H } from './terrain.js';
 import { createProceduralCar as createCar } from './car.js';
+import { mergeStatic } from './merge.js';
 
-const deg = (d) => (d * Math.PI) / 180;
-const slot = (id, r, a, extra = {}) => ({ id, x: Math.cos(deg(a)) * r, z: Math.sin(deg(a)) * r, ...extra });
-
-// Emplacements (données pures, utilisées aussi pour aplanir le terrain)
+// Emplacements dans la cité (données pures). `front` = z de la façade ; yaw 0 → façade vers +z, yaw π → façade vers -z.
+const HD = { spa: 6.5, salon: 4.5, kanban: 5, hotel: 5.5, hotel2: 6.5, nic: 6, gpu: 6, studio: 5.5, school: 6, bits: 5.5, monolith: 5.5, church: 9, agora: 7.4, shop: 4.5, db: 5, drive: 5, bourse: 6, contact: 3.6 };
+const R0 = { front: -69.5, yaw: 0 }, R1 = { front: -42.4, yaw: Math.PI }, R2 = { front: 44.4, yaw: 0 };
+const put = (id, kind, x, row, extra = {}) => { const hd = HD[kind]; return { id, x, z: row.yaw === 0 ? row.front - hd : row.front + hd, yaw: row.yaw, ...extra }; };
 export const SLOTS = [
-  slot('carte-graphique', 90, 22.5), slot('carte-reseau-3d', 90, 67.5), slot('mesure-de--l-informatique-', 90, 112.5), slot('base-de-donne', 90, 157.5),
-  slot('dev.zak', 90, 202.5), slot('kantara', 90, 247.5), slot('petition', 90, 292.5), slot('tableau-de-bord-auto-ecole-', 90, 337.5),
-  slot('maison-bahnel', 196, 12), slot('hotel-majeste', 194, 52), slot('marguo-city', 194, 128), slot('bahnel-beauty', 196, 168),
-  slot('elc-site', 198, 208), slot('ceec', 198, 248), slot('klb-studio', 198, 290), slot('boutique-', 198, 332),
-  { id: 'tower', x: 0, z: 0, special: true }, slot('bourse', 24, 215, { special: true }), slot('contact', 24, 35, { special: true }),
+  // Quartier Web (nord-est)
+  put('hotel-majeste', 'hotel', 22, R0), put('marguo-city', 'hotel2', 55, R0), put('maison-bahnel', 'spa', 95, R0), put('ceec', 'church', 128, R0),
+  put('dev.zak', 'monolith', 55, R1), put('elc-site', 'school', 95, R1), put('klb-studio', 'studio', 130, R1),
+  // Quartier Applications (nord-ouest)
+  put('kantara', 'kanban', -125, R0), put('bahnel-beauty', 'salon', -93, R0), put('petition', 'agora', -55, R0), put('base-de-donne', 'db', -22, R0),
+  put('tableau-de-bord-auto-ecole-', 'drive', -125, R1), put('boutique-', 'shop', -93, R1),
+  // Campus 3D & Savoir (sud-ouest)
+  put('carte-reseau-3d', 'nic', -125, R2), put('carte-graphique', 'gpu', -93, R2), put('mesure-de--l-informatique-', 'bits', -55, R2),
+  // Finance (sud-est) + place centrale
+  put('bourse', 'bourse', 38, R2, { special: true }), put('contact', 'contact', 112, R2, { special: true }),
+  { id: 'tower', x: 0, z: 0, yaw: 0, special: true },
 ];
-SLOTS.forEach((s) => { s.yaw = s.id === 'tower' ? 0 : Math.atan2(-s.x, -s.z); });
 
 /* ---------- Outils ---------- */
 const MAT = {};
@@ -280,7 +286,7 @@ export function buildLandmarks({ lite = false } = {}) {
     const proj = PROJECTS.find((p) => p.id === s.id);
     const holder = new THREE.Group(); const body = new THREE.Group(); holder.add(body);
     const ctx = {}; let fp;
-    const y = s.special && s.id === 'tower' ? ROAD_H + 0.08 : heightAt(s.x, s.z);
+    const y = s.id === 'tower' ? ROAD_H + 0.08 : ROAD_H + 0.03;
     const kind = proj ? proj.kind : s.id;
     fp = B[KIND_BUILDER[kind] || kind](body, ctx);
     if (!s.special || s.id !== 'tower') { // enseigne devant
@@ -290,6 +296,7 @@ export function buildLandmarks({ lite = false } = {}) {
       const sb = signBoard({ name: 'Oumate Razakou', tags: ['Dev', 'IA & Big Data', 'Finance'], kicker: 'BIENVENUE' }); sb.position.set(0, ROAD_H - 2.1, 10); sb.rotation.y = 0; body.add(sb); ctx.sign = sb;
     }
     if (proj && proj.status === 'wip') wipDecor(body, fp.hw, fp.hd);
+    mergeStatic(body, ctx.update);
     holder.position.set(s.x, y, s.z); holder.rotation.y = s.yaw; if (s.id === 'tower') holder.position.y = y;
     holder.traverse((o) => { if (o.isMesh) { o.castShadow = o.castShadow && !lite ? true : o.castShadow; } });
     group.add(holder);

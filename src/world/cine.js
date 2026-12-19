@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import * as T from './terrain.js';
 import { PROJECTS } from '../data.js';
 import { LOGOS } from '../logos.js';
+import portraitUrl from '../assets/portrait-hero.jpg';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const smooth = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
@@ -90,21 +91,21 @@ function buildDiorama(R) {
 function buildFlame(scene, headWorld, lite) {
   const group = new THREE.Group(); group.visible = false; scene.add(group);
   const items = LOGOS.map((l) => ({ ...l }));
-  for (const gl of ['σ', 'Σ', '∫', 'β', 'α', 'Δ', 'VaR', 'N(d₁)']) items.push({ g: 'fin', name: gl, glyph: gl, hex: 'E2C275' });
+  for (const gl of ['σ', 'Σ', '∫', 'β', 'α', 'Δ', 'VaR', 'N(d₁)', 'ROI', 'P/E', 'ETF', 'VWAP', '%', '€']) items.push({ g: 'fin', name: gl, glyph: gl, hex: 'E2C275' });
   // mélange déterministe pour alterner les familles
   let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   for (let i = items.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [items[i], items[j]] = [items[j], items[i]]; }
   const N = items.length;
 
   const mkTex = (it) => {
-    const S = 192, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
-    const gr = g.createRadialGradient(S / 2, S * 0.32, 8, S / 2, S / 2, S / 2); gr.addColorStop(0, '#244a80'); gr.addColorStop(1, '#0a1c38');
-    g.beginPath(); g.arc(S / 2, S / 2, S / 2 - 6, 0, Math.PI * 2); g.fillStyle = gr; g.fill(); g.lineWidth = 7; g.strokeStyle = '#e2c275'; g.stroke();
+    const S = 144, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+    const gr = g.createRadialGradient(S / 2, S * 0.32, 6, S / 2, S / 2, S / 2); gr.addColorStop(0, '#244a80'); gr.addColorStop(1, '#0a1c38');
+    g.beginPath(); g.arc(S / 2, S / 2, S / 2 - 6, 0, Math.PI * 2); g.fillStyle = gr; g.fill(); g.lineWidth = 5; g.strokeStyle = '#e2c275'; g.stroke();
     if (it.path) {
       const col = new THREE.Color('#' + it.hex), lum = col.r * 0.2126 + col.g * 0.7152 + col.b * 0.0722;
-      g.save(); const sc = 5.1; g.translate(S / 2 - 12 * sc, S / 2 - 12 * sc); g.scale(sc, sc); g.fillStyle = lum < 0.2 ? '#f5f1e8' : '#' + it.hex; g.fill(new Path2D(it.path)); g.restore();
+      g.save(); const sc = 3.83; g.translate(S / 2 - 12 * sc, S / 2 - 12 * sc); g.scale(sc, sc); g.fillStyle = lum < 0.2 ? '#f5f1e8' : '#' + it.hex; g.fill(new Path2D(it.path)); g.restore();
     } else {
-      g.fillStyle = '#e2c275'; g.textAlign = 'center'; g.textBaseline = 'middle'; const small = it.glyph.length > 2; g.font = `600 ${small ? 56 : 96}px "Cormorant Garamond", Georgia, serif`; g.fillText(it.glyph, S / 2, S / 2 + 4);
+      g.fillStyle = '#e2c275'; g.textAlign = 'center'; g.textBaseline = 'middle'; const small = it.glyph.length > 2; g.font = `600 ${small ? 40 : 72}px "Cormorant Garamond", Georgia, serif`; g.fillText(it.glyph, S / 2, S / 2 + 4);
     }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
   };
@@ -117,7 +118,7 @@ function buildFlame(scene, headWorld, lite) {
     const tint = new THREE.Color(it.glyph ? '#e2c275' : '#' + it.hex); tint.lerp(new THREE.Color('#ffb347'), 0.45);
     return { sp, S: V(Math.cos(a) * R, h, Math.sin(a) * R), spin: (rnd() < 0.5 ? -1 : 1) * (2.2 + rnd() * 2.6), amp: 0.9 + rnd() * 1.5, freq: 2 + rnd() * 1.6, ph: rnd() * 6.28, t: 0.1 + (0.86 * (k + rnd() * 0.7)) / N, tint, pos: new THREE.Vector3() };
   });
-  const DUR = 0.2; // part du défilement que dure un vol
+  const DUR = 0.17; // part du défilement que dure un vol
 
   const mkPoints = (n) => {
     const geo = new THREE.BufferGeometry(); const P = new Float32Array(n * 3), Cc = new Float32Array(n * 3), Sz = new Float32Array(n), Al = new Float32Array(n);
@@ -179,7 +180,8 @@ function buildFlame(scene, headWorld, lite) {
 
 /* ================= le film ================= */
 export function createCine(ctx) {
-  const { scene, camera, renderer, ocean, post, lite, char, car, LM, P, K, parking, blendTod, headWorld } = ctx;
+  const { scene, camera, renderer, ocean, sky, post, lite, char, car, LM, P, K, parking, blendTod, headWorld } = ctx;
+  const skyU = sky.uniforms; const phTex = new THREE.TextureLoader().load(portraitUrl); phTex.colorSpace = THREE.SRGBColorSpace; phTex.anisotropy = 4; skyU.uPhoto.value = phTex;
   const aspectNow = () => camera.aspect || 1.7;
   const S = { x: P.x, z: P.z }; const gy = T.heightAt(S.x, S.z);
   const headBase = V(S.x, gy + 1.62, S.z);
@@ -189,7 +191,7 @@ export function createCine(ctx) {
 
   /* ----- points de passage ----- */
   const W = [];
-  const base = { fov: 48, clip: 0, tilt: 0.08, tod: 1, flame: 0, shift: 0, dio: 0, face: 0, car: -1 };
+  const base = { fov: 48, clip: 0, tilt: 0.08, tod: 1, flame: 0, shift: 0, dio: 0, face: 0, car: -1, photo: 0, lift: 0 };
   const w = (a, p, l, o = {}) => { W.push({ ...base, a, p, l, ...o }); };
   const orb = (az, el, D) => V(Math.sin(az) * Math.cos(el) * D, Math.sin(el) * D - 5, Math.cos(az) * Math.cos(el) * D);
   const D2R = Math.PI / 180, c0 = V(0, -4, 0);
@@ -200,11 +202,16 @@ export function createCine(ctx) {
     const fx = Math.sin(l.yaw), fz = Math.cos(l.yaw), cr = Math.cos(rot), sr = Math.sin(rot);
     return { p: V(c.x + (fx * cr + fz * sr) * d, g0 + Math.max(5, s.y * 0.3) + high, c.z + (-fx * sr + fz * cr) * d), l: V(c.x, g0 + Math.max(4, s.y * 0.42), c.z) };
   };
+  // dans la cité : la caméra se place dans la rue d'en face, en biais, un peu en hauteur
+  const cityStop = (l, { side = 1, sideD = null, fwd = 13.5, h = 9, ly = null } = {}) => {
+    const { c, s } = boxOf(l), sz = Math.cos(l.yaw) >= 0 ? 1 : -1, fz0 = l.z + sz * l.fp.hd, sd = sideD ?? (l.fp.hw + 15);
+    return { p: V(l.x + side * sd, T.ROAD_H + h, fz0 + sz * fwd), l: V(c.x, T.ROAD_H + (ly ?? Math.max(3.5, s.y * 0.45)), c.z) };
+  };
 
   // hero : la maquette flottante
-  w('hero@0', orb(32 * D2R, 27 * D2R, 1700), c0, { fov: 28, clip: 1, tilt: 1, tod: 0, shift: 0.2, dio: 1 });
-  w('hero@1', orb(78 * D2R, 25 * D2R, 1560), c0, { fov: 29, clip: 1, tilt: 1, tod: 0, shift: 0.14, dio: 1 });
-  w('about@0', orb(118 * D2R, 29 * D2R, 1120), c0, { fov: 31, clip: 1, tilt: 0.9, tod: 0, shift: 0.04, dio: 1 });
+  w('hero@0', orb(32 * D2R, 27 * D2R, 2050), c0, { fov: 28, clip: 1, tilt: 1, tod: 0, shift: 0.2, dio: 1, photo: 1, lift: -0.2 });
+  w('hero@1', orb(78 * D2R, 25 * D2R, 1800), c0, { fov: 29, clip: 1, tilt: 1, tod: 0, shift: 0.14, dio: 1, photo: 0.9, lift: -0.12 });
+  w('about@0', orb(118 * D2R, 29 * D2R, 1120), c0, { fov: 31, clip: 1, tilt: 0.9, tod: 0, shift: 0.04, dio: 1, photo: 0.3 });
   w('about@0.4', orb(148 * D2R, 42 * D2R, 700), V(0, -4, 60), { fov: 36, clip: 0.45, tilt: 0.6, tod: 0.55, dio: 0.4 });
   w('about@1', V(S.x + 80, 135, S.z - 250), V(S.x, gy + 4, S.z), { fov: 40, clip: 0, tilt: 0.25, tod: 1 });
   // compétences : face au personnage, les logos arrivent en spirale
@@ -213,36 +220,36 @@ export function createCine(ctx) {
   w('skills@1', front(-3.1, 0.55, -4.1), front(0, 0.12, 0), { fov: 38, flame: 1, face: 1, shift: 0.1 });
   // projets : survol des 8 meilleurs
   const feat = PROJECTS.filter((p) => p.featured).sort((a, b) => a.featured - b.featured);
-  const stops = feat.map((p, i) => { const l = LM.find((x) => x.proj && x.proj.id === p.id); return l ? { ...stopFor(l, { rot: 0.32 * (i % 2 ? -1 : 1), high: 2.5 }), id: p.id } : null; }).filter(Boolean);
-  const cruise = (a, b) => ({ p: V((a.p.x + b.p.x) / 2, 78, (a.p.z + b.p.z) / 2), l: V(b.l.x, b.l.y, b.l.z) });
+  const stops = feat.map((p, i) => { const l = LM.find((x) => x.proj && x.proj.id === p.id); return l ? { ...cityStop(l, { side: l.x > 0 ? -1 : 1, h: 8.5 + (i % 2) * 2 }), id: p.id } : null; }).filter(Boolean);
+  const cruise = (a, b) => ({ p: V((a.p.x + b.p.x) / 2, 120, (a.p.z + b.p.z) / 2), l: V(b.l.x, b.l.y, b.l.z) });
   const startStop = { p: front(-3.1, 0.55, -4.1), l: front(0, 0.12, 0) };
-  { let prev = { p: V(S.x - 10, 70, S.z - 70), l: stops[0] ? stops[0].l : c0 };
+  { let prev = { p: V(S.x - 10, 90, S.z - 70), l: stops[0] ? stops[0].l : c0 };
     stops.forEach((st, i) => {
-      const cr = cruise(i === 0 ? { p: V(S.x, 40, S.z - 60) } : stops[i - 1], st);
+      const cr = cruise(i === 0 ? { p: V(S.x, 60, S.z - 60) } : stops[i - 1], st);
       w(`projects@${(i / stops.length).toFixed(4)}`, cr.p, cr.l, { fov: 56, flame: 1, shift: 0.2 });
       w(`projects@${((i + 0.5) / stops.length).toFixed(4)}`, st.p, st.l, { fov: 42, flame: 1, shift: 0.2 });
       prev = st;
     });
     const last = stops[stops.length - 1] || prev; const bl = LM.find((x) => x.id === 'bourse');
-    const bs = bl ? stopFor(bl, { rot: -0.5, k: 1.45, high: 6 }) : { p: V(-40, 20, 60), l: c0 };
-    w('projects@1', V((last.p.x + bs.p.x) / 2, 80, (last.p.z + bs.p.z) / 2), bs.l, { fov: 56, flame: 1, shift: 0.24 });
+    const bs = bl ? cityStop(bl, { side: -1, sideD: 30, fwd: 16, h: 16 }) : { p: V(-40, 20, 60), l: c0 };
+    w('projects@1', V((last.p.x + bs.p.x) / 2, 120, (last.p.z + bs.p.z) / 2), bs.l, { fov: 56, flame: 1, shift: 0.24 });
     // finance : la Bourse
     w('finance@0', bs.p, bs.l, { fov: 42, flame: 1, shift: 0.27 });
-    const bs2 = bl ? stopFor(bl, { rot: 0.7, k: 1.6, high: 8 }) : bs;
+    const bs2 = bl ? cityStop(bl, { side: 1, sideD: 34, fwd: 18, h: 22 }) : bs;
     w('finance@1', bs2.p, bs2.l, { fov: 42, flame: 1, shift: 0.27 });
   }
   // parcours : un tour de l'anneau en voiture
   const J0 = 0, JL = L * 0.9; let jIdx0 = W.length;
   for (let j = 0; j <= 5; j++) {
     const f = j / 5, u = J0 + f * JL, cp = ring(u, 2.6), nxt = ring(u + 12, 2.6);
-    const cam = j % 2 === 0 ? ring(u - 17, 2.6 + 6) : ring(u + 3, 2.6 + 15);
+    const cam = j % 2 === 0 ? ring(u - 17, -(2.6 + 6)) : ring(u + 3, -(2.6 + 15));
     const tod = lerp(1, 2, smooth(f * 1.2));
     w(`journey@${f.toFixed(3)}`, V(cam.x, T.ROAD_H + (j % 2 ? 4.2 : 5.4), cam.z), j % 2 === 0 ? V(nxt.x, T.ROAD_H + 1.3, nxt.z) : V(cp.x, T.ROAD_H + 1.2, cp.z), { fov: 52, flame: 1, tod, car: f, shift: 0.14 });
   }
   const jIdx1 = W.length - 1;
   // contact : la tour puis le kiosque, au coucher du soleil
-  const tw = LM.find((x) => x.id === 'tower'), ts = tw ? stopFor(tw, { rot: 0.2, k: 1.5 }) : { p: V(0, 30, 110), l: V(0, 30, 0) };
-  const ck = LM.find((x) => x.id === 'contact'), cs = ck ? stopFor(ck, { rot: -0.3, k: 1.1 }) : ts;
+  const tw = LM.find((x) => x.id === 'tower'), ts = tw ? stopFor(tw, { rot: 0.2, k: 1.5, high: 4 }) : { p: V(0, 30, 110), l: V(0, 30, 0) };
+  const ck = LM.find((x) => x.id === 'contact'), cs = ck ? cityStop(ck, { side: -1, sideD: 30, fwd: 20, h: 9, ly: 4.5 }) : ts;
   w('contact@0', ts.p, ts.l, { fov: 46, tod: 2, car: -1 });
   w('contact@1', cs.p, cs.l, { fov: 44, tod: 2 });
   // final : retour sur la plage, prêt à jouer
@@ -295,7 +302,7 @@ export function createCine(ctx) {
       // dérive lente de la maquette
       if (dioW > 0.01) { const a = time * 0.035 * dioW, c = Math.cos(a), s = Math.sin(a); cp.set(cp.x * c + cp.z * s, cp.y, -cp.x * s + cp.z * c); }
       // adaptation aux écrans étroits
-      const asp = aspectNow(), fit = 1 + Math.max(0, 1.55 / asp - 1) * smooth(clip) * 0.78;
+      const asp = aspectNow(), phW0 = sc('photo', i0, i0 + 1, fs), fit = (1 + Math.max(0, 1.55 / asp - 1) * smooth(clip) * 0.78) * (asp > 1.15 ? 1 : 1 + 0.12 * phW0);
       pos.copy(cp); look.copy(cl); if (fit > 1.001) pos.sub(look).multiplyScalar(fit).add(look);
       // parallaxe souris
       smx += (mx - smx) * (1 - Math.exp(-dt * 3)); smy += (my - smy) * (1 - Math.exp(-dt * 3));
@@ -304,12 +311,17 @@ export function createCine(ctx) {
       camera.translateX(smx * A); camera.translateY(-smy * A * 0.55);
       camera.position.y += Math.sin(time * 0.6) * (dioW > 0.5 ? dist * 0.002 : 0.04);
       // optique
-      camera.near = clamp(dist * 0.012, 0.08, 22); curFov += (fovT - curFov) * (1 - Math.exp(-dt * 8)); camera.fov = curFov;
-      const shift = sc('shift', i0, i0 + 1, fs) * (asp > 1.15 ? 1 : 0), lift = asp > 1.15 ? 0 : 0.2 + 0.1 * dioW, vw = renderer.domElement.clientWidth || 1, vh = renderer.domElement.clientHeight || 1;
+      camera.near = clamp(dist * 0.012, 0.08, 22); camera.far = Math.max(5000, dist * 1.6); curFov += (fovT - curFov) * (1 - Math.exp(-dt * 8)); camera.fov = curFov;
+      const photoW = sc('photo', i0, i0 + 1, fs), shift = sc('shift', i0, i0 + 1, fs) * (asp > 1.15 ? 1 : 0), lift = asp > 1.15 ? sc('lift', i0, i0 + 1, fs) : 0.2 + 0.1 * dioW - 0.24 * photoW, vw = renderer.domElement.clientWidth || 1, vh = renderer.domElement.clientHeight || 1;
       if (shift > 0.002 || lift > 0.002) camera.setViewOffset(vw, vh, -shift * vw, lift * vh, vw, vh); else if (camera.view && camera.view.enabled) camera.clearViewOffset();
       camera.updateProjectionMatrix();
       // monde : coupe, heure, étalonnage
       setClip(clip);
+      { // photo d'accueil intégrée au ciel (fond), réglée selon l'écran
+        const sz = renderer.getDrawingBufferSize(new THREE.Vector2()); skyU.uRes.value.copy(sz); skyU.uPhotoA.value = photoW;
+        if (asp > 1.15) { skyU.uPh1.value.set(0.65, 0.31, 0.63, 0.34); skyU.uPh2.value.set(1.25, 1.066, 0, 0); }
+        else { skyU.uPh1.value.set(0.65, 0.31, 0.5, 0.17); skyU.uPh2.value.set(0.76, 1.066, 1, 0); }
+      }
       const tod = sc('tod', i0, i0 + 1, fs), ta = Math.floor(tod), tb = Math.min(2, ta + 1); blendTod(['studio', 'day', 'sunset'][ta], ['studio', 'day', 'sunset'][tb], tod - ta);
       const tl = sc('tilt', i0, i0 + 1, fs);
       post.look({ uTilt: 0.32 + tl * 1.5, uBand: lerp(0.3, 0.1, tl), uSat: 1.14 + tl * 0.2, uVig: 0.3 + tl * 0.22, uContrast: 1.07 + tl * 0.05 });

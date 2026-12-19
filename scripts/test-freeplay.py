@@ -38,6 +38,7 @@ try:
         pg.click('#open-world'); pg.wait_for_timeout(4000)
         print('re-enter in-world:', pg.evaluate("document.documentElement.classList.contains('in-world')"))
         pg.evaluate("window.__site.leaveWorld()"); pg.wait_for_timeout(1500)
+        print('erreurs :', '\n'.join(errs[:30]) or 'aucune erreur console', flush=True)
         ctx.close(); b.close()
 finally:
     srv.terminate()

@@ -68,6 +68,8 @@ function skyUniforms(p) {
     uSunColor: { value: new THREE.Color(p.sun) }, uTime: { value: 0 }, uCloud: { value: p.cloud },
     uCloudLit: { value: new THREE.Color(p.cloudLit) }, uCloudShade: { value: new THREE.Color(p.cloudShade) },
     uStars: { value: p.stars }, uSunSize: { value: p.sunSize },
+    uPhoto: { value: new THREE.DataTexture(new Uint8Array([4, 10, 24, 255]), 1, 1) }, uPhotoA: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) },
+    uPh1: { value: new THREE.Vector4(0.65, 0.31, 0.64, 0.33) }, uPh2: { value: new THREE.Vector4(1.25, 1.066, 0, 0) },
   };
 }
 
@@ -78,7 +80,21 @@ export function createSky(preset = PRESETS.sunset, { lite = false } = {}) {
     defines: { CLOUD_OCT: lite ? 3 : 5 },
     vertexShader: `varying vec3 vDir; void main(){ vDir=position; vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position=p.xyww; }`,
     fragmentShader: `varying vec3 vDir; ${NOISE} ${SKY_FN}
-      void main(){ vec3 c=skyColor(normalize(vDir)); gl_FragColor=vec4(c,1.0);
+      uniform sampler2D uPhoto; uniform float uPhotoA; uniform vec2 uRes; uniform vec4 uPh1; uniform vec4 uPh2;
+      void main(){ vec3 c=skyColor(normalize(vDir));
+        if(uPhotoA>0.002){
+          vec2 sc=vec2(gl_FragCoord.x/uRes.x,1.0-gl_FragCoord.y/uRes.y); float asp=uRes.x/uRes.y;
+          vec2 iu=vec2(uPh1.x+(sc.x-uPh1.z)*asp/(uPh2.x*uPh2.y),uPh1.y+(sc.y-uPh1.w)/uPh2.x);
+          float inside=smoothstep(0.0,0.07,iu.x)*(1.0-smoothstep(0.9,1.0,iu.x))*smoothstep(0.0,0.07,iu.y)*(1.0-smoothstep(0.9,1.0,iu.y));
+          vec3 pc=texture2D(uPhoto,vec2(iu.x,1.0-iu.y)).rgb;
+          float l=dot(pc,vec3(0.299,0.587,0.114));
+          vec3 duo=mix(vec3(0.003,0.010,0.034),vec3(0.50,0.62,0.86),pow(l,0.8));
+          pc=mix(pc,duo,0.34)*0.95;
+          float fadeL=uPh2.z<0.5 ? mix(0.05,1.0,smoothstep(0.1,0.62,sc.x)) : 1.0-smoothstep(0.5,0.92,sc.y);
+          float vg=1.0-0.45*smoothstep(0.35,0.95,length((sc-0.5)*vec2(asp,1.0)));
+          c=mix(c,pc*vg,inside*fadeL*uPhotoA);
+        }
+        gl_FragColor=vec4(c,1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
       }`,

@@ -35,9 +35,17 @@ export function createHud(root, cb) {
     <div class="w-speed" id="w-speed" hidden><b id="w-kmh">0</b><small>km/h</small><span id="w-cam"></span></div>
     <div class="w-bottom">
       <div class="w-card" id="w-card" hidden></div>
-      <div class="w-prompt" id="w-prompt" hidden></div>
+      <button class="w-prompt" id="w-prompt" hidden></button>
     </div>
+    <div class="w-hints" id="w-hints" hidden></div>
     <div class="w-toasts" id="w-toasts"></div>
+    <div class="w-game" id="w-game" hidden>
+      <div class="w-g-top"><div class="w-g-head"><b id="w-g-title"></b><span id="w-g-status"></span></div><button class="w-g-quit" id="w-g-quit" data-act="quit-game"></button></div>
+      <div class="w-g-banner" id="w-g-banner" hidden><strong></strong><small></small></div>
+      <p class="w-g-help" id="w-g-help"></p>
+      <div class="w-g-bottom"><div class="w-g-meter" id="w-g-meter" hidden><u></u><i></i></div><button class="w-g-act" id="w-g-act"></button></div>
+    </div>
+    <div class="w-tags" id="w-tags"></div>
     <div class="w-touch" id="w-touch">
       <div class="w-stick" id="w-stick"><i></i></div>
       <div class="w-tbtns">
@@ -53,12 +61,12 @@ export function createHud(root, cb) {
     <div class="w-start-card">
       <p class="w-eyebrow" data-en="Interactive portfolio">Portfolio interactif</p>
       <h2>Oumate Razakou</h2>
-      <p class="w-lead" data-en="Welcome to my island. Each golden sign is one of my projects: walk up to it to discover it, open the demo or read the code.">Bienvenue sur mon île. Chaque panneau doré est un de mes projets : approchez-vous pour le découvrir, ouvrir la démo ou lire le code.</p>
+      <p class="w-lead" data-en="Welcome to my island and its lit city. Each building is one of my projects: walk up to it to discover it, open the demo or read the code. Mini-games await in the park.">Bienvenue sur mon île et dans sa cité lumineuse. Chaque bâtiment est un de mes projets : approchez-vous pour le découvrir, ouvrir la démo ou lire le code. Des mini-jeux vous attendent dans le parc.</p>
       <div class="w-keys">
         <div><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd><small data-en="Move (or arrows, or WASD)">Marcher (ou flèches, ou WASD)</small></div>
         <div><kbd>Maj</kbd><small data-en="Run very fast">Courir très vite</small></div>
         <div><kbd>Espace</kbd><small data-en="Jump (handbrake in the car)">Sauter (frein à main en voiture)</small></div>
-        <div><kbd>E</kbd><small data-en="Interact, get in / out of the car">Interagir, monter / descendre de la voiture</small></div>
+        <div><kbd>E</kbd><small data-en="Interact, play a game, get in / out of a vehicle">Interagir, jouer, monter / descendre d'un véhicule</small></div>
         <div><kbd>C</kbd><small data-en="Car cameras: behind, sky, inside">Caméras de la voiture : arrière, ciel, intérieur</small></div>
         <div><kbd>H</kbd><small data-en="Horn">Klaxon</small></div>
         <div><kbd>Glisser</kbd><small data-en="Drag the mouse to look around">Glisser la souris pour regarder autour</small></div>
@@ -74,7 +82,7 @@ export function createHud(root, cb) {
         <tr><td><kbd>Z Q S D</kbd> / <kbd>↑ ← ↓ →</kbd></td><td data-en="Walk / drive">Marcher / conduire</td></tr>
         <tr><td><kbd>Maj</kbd></td><td data-en="Run very fast">Courir très vite</td></tr>
         <tr><td><kbd>Espace</kbd></td><td data-en="Jump · handbrake in the car">Sauter · frein à main en voiture</td></tr>
-        <tr><td><kbd>E</kbd></td><td data-en="Open a project · get in / out of the car">Ouvrir un projet · monter / descendre de la voiture</td></tr>
+        <tr><td><kbd>E</kbd></td><td data-en="Open a project · play a game · get in / out of a vehicle">Ouvrir un projet · jouer · monter / descendre d'un véhicule</td></tr>
         <tr><td><kbd>C</kbd></td><td data-en="Car camera: behind · sky · inside">Caméra de la voiture : arrière · ciel · intérieur</td></tr>
         <tr><td><kbd>H</kbd></td><td data-en="Horn">Klaxon</td></tr>
         <tr><td><kbd>T</kbd></td><td data-en="Time of day: sunset, day, night">Heure : coucher de soleil, jour, nuit</td></tr>
@@ -82,12 +90,12 @@ export function createHud(root, cb) {
         <tr><td><kbd>P</kbd></td><td data-en="Take a photo">Prendre une photo</td></tr>
       </table>
       <p data-en="Goal: find all 19 places and collect the gold coins. Projects marked “in progress” are still being built.">Objectif : trouver les 19 lieux et ramasser les pièces d’or. Les projets marqués « en cours » sont encore en construction.</p>
-      <p class="w-credits" data-en="Credits — car model “CarConcept” by Eric Chadwick (Darmstadt Graphics Group), licence CC BY 4.0. Everything else (island, beach, sea, sky, sounds) is built by hand in code.">Crédits — modèle de voiture « CarConcept » par Eric Chadwick (Darmstadt Graphics Group), licence CC BY 4.0. Tout le reste (île, plage, mer, ciel, sons) est construit à la main en code.</p>
+      <p class="w-credits" data-en="Credits — car model “CarConcept” by Eric Chadwick (Darmstadt Graphics Group), licence CC BY 4.0. Everything else (island, city, motorbike, games, sea, sky, sounds) is built by hand in code.">Crédits — modèle de voiture « CarConcept » par Eric Chadwick (Darmstadt Graphics Group), licence CC BY 4.0. Tout le reste (île, cité, moto, jeux, mer, ciel, sons) est construit à la main en code.</p>
       <div class="w-help-btns"><button class="w-go sm" id="w-resume"><span data-en="Resume">Reprendre</span></button><button class="w-go sm ghost" id="w-leave"><span data-en="Back to the website">Retour au site</span></button></div>
     </div>
   </div>`;
   const $ = (s) => root.querySelector(s);
-  const els = { disc: $('#w-disc'), discN: $('#w-disc-n'), coins: $('#w-coins'), coinsN: $('#w-coins-n'), time: $('#w-time'), sound: $('#w-sound'), mini: $('#w-mini'), speed: $('#w-speed'), kmh: $('#w-kmh'), cam: $('#w-cam'), card: $('#w-card'), prompt: $('#w-prompt'), toasts: $('#w-toasts'), start: $('#w-start'), help: $('#w-help'), touch: $('#w-touch'), stick: $('#w-stick') };
+  const els = { disc: $('#w-disc'), discN: $('#w-disc-n'), coins: $('#w-coins'), coinsN: $('#w-coins-n'), time: $('#w-time'), sound: $('#w-sound'), mini: $('#w-mini'), speed: $('#w-speed'), kmh: $('#w-kmh'), cam: $('#w-cam'), card: $('#w-card'), prompt: $('#w-prompt'), toasts: $('#w-toasts'), hints: $('#w-hints'), tags: $('#w-tags'), start: $('#w-start'), help: $('#w-help'), touch: $('#w-touch'), stick: $('#w-stick') };
   setLang(lang(), false);
 
   root.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); cb.action(b.dataset.act, b); }));
@@ -108,8 +116,26 @@ export function createHud(root, cb) {
     els.card.querySelectorAll('.w-ca').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); info.actions[+b.dataset.i].run(); }));
   }
   const resetCard = () => { cardId = null; };
-  function setPrompt(html) { if (!html) { els.prompt.hidden = true; return; } if (els.prompt.dataset.h !== html) { els.prompt.innerHTML = html; els.prompt.dataset.h = html; } els.prompt.hidden = false; }
+  function setPrompt(html, act = '') { if (!html) { els.prompt.hidden = true; return; } if (els.prompt.dataset.h !== html) { els.prompt.innerHTML = html; els.prompt.dataset.h = html; } els.prompt.dataset.act = act; els.prompt.hidden = false; }
+  els.prompt.addEventListener('click', (e) => { e.stopPropagation(); if (els.prompt.dataset.act) cb.action('interact'); });
+  let hintOn = false; function setHints(html) { els.hints.innerHTML = html; } function showHints(v) { if (v !== hintOn) { hintOn = v; els.hints.hidden = !v; } }
+  // étiquettes flottantes au-dessus des véhicules
+  const tagEls = []; function setTag(i, vis, x, y, html) { let e = tagEls[i]; if (!e) { e = tagEls[i] = document.createElement('div'); e.className = 'w-tag'; els.tags.appendChild(e); } if (!vis) { if (!e.hidden) e.hidden = true; return; } if (e.dataset.h !== html) { e.innerHTML = html; e.dataset.h = html; } e.hidden = false; e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; }
   function toast(msg, kind = '') { const d = document.createElement('div'); d.className = 'w-toast ' + kind; d.innerHTML = msg; els.toasts.appendChild(d); requestAnimationFrame(() => d.classList.add('in')); setTimeout(() => { d.classList.remove('in'); setTimeout(() => d.remove(), 500); }, 3600); while (els.toasts.children.length > 3) els.toasts.firstChild.remove(); }
+
+  /* ----- panneau des mini-jeux ----- */
+  const G = { box: $('#w-game'), title: $('#w-g-title'), status: $('#w-g-status'), quit: $('#w-g-quit'), banner: $('#w-g-banner'), help: $('#w-g-help'), meter: $('#w-g-meter'), act: $('#w-g-act') };
+  const gkeys = { act: false };
+  { const dn = (e) => { e.preventDefault(); e.stopPropagation(); try { G.act.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } gkeys.act = true; G.act.classList.add('on'); }, up = () => { gkeys.act = false; G.act.classList.remove('on'); };
+    G.act.addEventListener('pointerdown', dn); G.act.addEventListener('pointerup', up); G.act.addEventListener('pointercancel', up); G.act.addEventListener('lostpointercapture', up); }
+  const game = {
+    show({ title, help, act }) { G.title.textContent = title; G.help.textContent = help || ''; G.act.textContent = act || ''; G.act.hidden = !act; G.quit.innerHTML = `${icons.exit}<span>${lang() === 'en' ? 'Leave' : 'Quitter'}</span><kbd>Esc</kbd>`; G.status.innerHTML = ''; G.banner.hidden = true; G.meter.hidden = true; G.box.hidden = false; root.classList.add('in-game'); },
+    hide() { G.box.hidden = true; root.classList.remove('in-game'); gkeys.act = false; G.act.classList.remove('on'); },
+    status(html) { if (G.status.dataset.h !== html) { G.status.innerHTML = html; G.status.dataset.h = html; } },
+    banner(title, sub = '') { if (!title) { G.banner.hidden = true; return; } const h = `${title}|${sub}`; if (G.banner.dataset.h !== h) { G.banner.dataset.h = h; G.banner.firstElementChild.innerHTML = title; G.banner.lastElementChild.innerHTML = sub || ''; } G.banner.hidden = false; },
+    meter(v, lo = null, hi = null) { if (v === null) { G.meter.hidden = true; return; } G.meter.hidden = false; const z = G.meter.firstElementChild, f = G.meter.lastElementChild; if (lo === null) z.style.display = 'none'; else { z.style.display = ''; z.style.left = `${(lo * 100).toFixed(1)}%`; z.style.width = `${((hi - lo) * 100).toFixed(1)}%`; } f.style.width = `${(v * 100).toFixed(1)}%`; },
+    keys: gkeys,
+  };
 
   /* ----- carte ----- */
   const mc = els.mini.getContext('2d');
@@ -123,12 +149,12 @@ export function createHud(root, cb) {
     if (base) { const px = W / win; mc.drawImage(base, -(s.x + baseSpan / 2) * px, -(s.z + baseSpan / 2) * px, baseSpan * px, baseSpan * px); }
     for (const m of s.marks) {
       const x = (m.x - s.x) * k, z = (m.z - s.z) * k; if (Math.hypot(x, z) > c + 12) continue;
-      mc.beginPath(); mc.arc(x, z, m.done ? 9 : 7, 0, 7);
-      mc.fillStyle = m.wip ? '#f2b53d' : m.special ? '#ffffff' : '#e2c275'; mc.globalAlpha = m.done ? 1 : 0.75; mc.fill(); mc.globalAlpha = 1;
+      mc.beginPath(); mc.arc(x, z, m.game ? 6 : m.done ? 9 : 7, 0, 7);
+      mc.fillStyle = m.game ? '#ff9f5a' : m.wip ? '#f2b53d' : m.special ? '#ffffff' : '#e2c275'; mc.globalAlpha = m.done ? 1 : 0.75; mc.fill(); mc.globalAlpha = 1;
       mc.lineWidth = 3; mc.strokeStyle = '#0b1f3a'; mc.stroke();
       if (m.done) { mc.beginPath(); mc.arc(x, z, 14, 0, 7); mc.strokeStyle = 'rgba(226,194,117,.55)'; mc.lineWidth = 2; mc.stroke(); }
     }
-    if (s.car) { const x = (s.car.x - s.x) * k, z = (s.car.z - s.z) * k; mc.fillStyle = '#6ec6ff'; mc.fillRect(x - 6, z - 6, 12, 12); mc.strokeStyle = '#0b1f3a'; mc.lineWidth = 2; mc.strokeRect(x - 6, z - 6, 12, 12); }
+    if (s.vehs) for (const v of s.vehs) { const x = (v.x - s.x) * k, z = (v.z - s.z) * k; if (Math.hypot(x, z) > c + 10) continue; mc.fillStyle = v.moto ? '#ffb86b' : '#6ec6ff'; mc.fillRect(x - 6, z - 6, 12, 12); mc.strokeStyle = '#0b1f3a'; mc.lineWidth = 2; mc.strokeRect(x - 6, z - 6, 12, 12); }
     mc.restore();
     mc.save(); mc.translate(c, c); mc.rotate(s.heading - (s.face === undefined ? s.heading : s.face)); mc.fillStyle = '#fff'; mc.strokeStyle = '#0b1f3a'; mc.lineWidth = 3; mc.beginPath(); mc.moveTo(0, -17); mc.lineTo(11, 13); mc.lineTo(0, 7); mc.lineTo(-11, 13); mc.closePath(); mc.stroke(); mc.fill(); mc.restore();
     { const phi = s.heading + Math.PI; mc.save(); mc.translate(c, c); mc.fillStyle = '#e2c275'; mc.strokeStyle = '#0b1f3a'; mc.lineWidth = 4; mc.font = '700 24px Inter, sans-serif'; mc.textAlign = 'center'; mc.textBaseline = 'middle'; const nx = Math.sin(phi) * (c - 26), nz = -Math.cos(phi) * (c - 26); mc.strokeText('N', nx, nz); mc.fillText('N', nx, nz); mc.restore(); }
@@ -154,7 +180,7 @@ export function createHud(root, cb) {
   }
 
   return {
-    els, touch, stick, keys, showCard, resetCard, setPrompt, toast, setMapBase, drawMini,
+    els, touch, stick, keys, showCard, resetCard, setPrompt, toast, game, setMapBase, drawMini, setHints, showHints, setTag,
     setDisc(n, total) { els.disc.textContent = n; if (total) els.discN.textContent = total; },
     setCoins(n, total) { els.coins.textContent = n; if (total !== undefined) els.coinsN.textContent = total; },
     setTime(label) { els.time.textContent = label; },

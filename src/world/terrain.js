@@ -3,8 +3,12 @@ import * as THREE from 'three';
 
 export const SIZE = 800;           // largeur du terrain
 export const ROAD_H = 2.15;        // altitude des routes
-export const PLAZA_R = 36;
+export const PLAZA_R = 30;
 export const RING_R = 140;
+// La cité : un boulevard en anneau (rectangle arrondi), deux avenues, des rues secondaires, 16 îlots
+export const CITY = { A: 150, B: 112, CR: 34, XS: [-75, 0, 75], ZS: [-56, 0, 56], RW: 9.6 };
+export const cityOut = (x, z) => { const qx = Math.abs(x) - (CITY.A - CITY.CR), qz = Math.abs(z) - (CITY.B - CITY.CR); return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - CITY.CR; };
+export const inCity = (x, z, pad = 0) => cityOut(x, z) < pad;
 export const WATER = 0;
 
 function hash(x, z) { let h = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return h - Math.floor(h); }
@@ -22,16 +26,25 @@ export const coastR = (th) => 262 + 20 * Math.sin(3 * th + 1.3) + 12 * Math.sin(
 export const beachW = (th) => 34 + 30 * Math.max(0, Math.sin(th));
 
 /* ---------- Routes ---------- */
-export const ringPoint = (a) => { const r = RING_R + 5 * Math.sin(3 * a + 0.5) + 3 * Math.sin(5 * a + 2); return new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r); };
-export const RING = []; for (let i = 0; i < 128; i++) RING.push(ringPoint((i / 128) * Math.PI * 2));
-const spokeAngles = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
-export const LOT_Z = coastR(Math.PI / 2) - beachW(Math.PI / 2) - 10;   // parking de la plage
-export const SPOKES = spokeAngles.map((a) => {
-  const p0 = new THREE.Vector2(Math.cos(a) * (PLAZA_R - 2), Math.sin(a) * (PLAZA_R - 2)), p1 = ringPoint(a), pts = [];
-  for (let i = 0; i <= 8; i++) pts.push(p0.clone().lerp(p1, i / 8));
-  if (a === Math.PI / 2) { const p2 = new THREE.Vector2(0, LOT_Z); for (let i = 1; i <= 8; i++) pts.push(p1.clone().lerp(p2, i / 8)); }
+function roundedRect(A, B, R, step) {
+  const pts = [], push = (x, z) => pts.push(new THREE.Vector2(x, z));
+  const seg = (x0, z0, x1, z1) => { const n = Math.max(1, Math.round(Math.hypot(x1 - x0, z1 - z0) / step)); for (let i = 0; i < n; i++) push(x0 + ((x1 - x0) * i) / n, z0 + ((z1 - z0) * i) / n); };
+  const arc = (cx, cz, a0, a1) => { const n = Math.max(6, Math.round((Math.abs(a1 - a0) * R) / step)); for (let i = 0; i < n; i++) { const a = a0 + ((a1 - a0) * i) / n; push(cx + Math.cos(a) * R, cz + Math.sin(a) * R); } };
+  seg(-A + R, -B, A - R, -B); arc(A - R, -B + R, -Math.PI / 2, 0); seg(A, -B + R, A, B - R); arc(A - R, B - R, 0, Math.PI / 2);
+  seg(A - R, B, -A + R, B); arc(-A + R, B - R, Math.PI / 2, Math.PI); seg(-A, B - R, -A, -B + R); arc(-A + R, -B + R, Math.PI, Math.PI * 1.5);
   return pts;
-});
+}
+export const RING = roundedRect(CITY.A, CITY.B, CITY.CR, 4.5);
+export const LOT_Z = coastR(Math.PI / 2) - beachW(Math.PI / 2) - 10;   // parking de la plage
+const line = (x0, z0, x1, z1, step = 8) => { const n = Math.max(1, Math.round(Math.hypot(x1 - x0, z1 - z0) / step)), o = []; for (let i = 0; i <= n; i++) o.push(new THREE.Vector2(x0 + ((x1 - x0) * i) / n, z0 + ((z1 - z0) * i) / n)); return o; };
+export const SPOKES = [   // avenues et rues (tout ce qui n'est pas l'anneau)
+  line(0, -(PLAZA_R - 2), 0, -CITY.B), line(0, PLAZA_R - 2, 0, LOT_Z), line(PLAZA_R - 2, 0, CITY.A, 0), line(-(PLAZA_R - 2), 0, -CITY.A, 0),
+  line(75, -CITY.B, 75, CITY.B), line(-75, -CITY.B, -75, CITY.B), line(-CITY.A, 56, CITY.A, 56), line(-CITY.A, -56, CITY.A, -56),
+];
+// carrefours (pour les passages piétons et les dalles d'asphalte)
+export const JUNCTIONS = []; for (const x of CITY.XS) for (const z of CITY.ZS) if (x || z) JUNCTIONS.push({ x, z });
+for (const z of CITY.ZS) { JUNCTIONS.push({ x: CITY.A, z }); JUNCTIONS.push({ x: -CITY.A, z }); }
+for (const x of CITY.XS) { JUNCTIONS.push({ x, z: CITY.B }); JUNCTIONS.push({ x, z: -CITY.B }); }
 const segs = []; // [x1,z1,x2,z2]
 const addPoly = (pts, closed) => { for (let i = 0; i < pts.length - (closed ? 0 : 1); i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; segs.push([a.x, a.y, b.x, b.y]); } };
 addPoly(RING, true); SPOKES.forEach((s) => addPoly(s, false));
@@ -70,6 +83,7 @@ export function heightAt(x, z) {
   let h = baseHeight(x, z);
   const r = Math.hypot(x, z);
   for (let i = 0; i < FLATS.length; i++) { const f = FLATS[i], d = Math.hypot(x - f.x, z - f.z); if (d < f.r * 1.9) { const w = 1 - smooth((d - f.r) / (f.r * 0.9)); h += (f.h - h) * w; } }
+  { const co = cityOut(x, z); if (co < 16) h += (ROAD_H - h) * (1 - smooth(co / 16)); }
   const dRoad = distToRoads(x, z);
   const w = 1 - smooth((dRoad - 6) / 20);
   const wp = 1 - smooth((r - PLAZA_R) / 22);
@@ -82,7 +96,7 @@ export function surfaceAt(x, z) {
   const h = heightAt(x, z);
   if (h < -0.15) return 'water';
   const r = Math.hypot(x, z);
-  if (r < PLAZA_R || Math.hypot(x, z - LOT_Z) < 15) return 'road';
+  if (r < PLAZA_R || Math.hypot(x, z - LOT_Z) < 15 || cityOut(x, z) < 0) return 'road';
   if (distToRoads(x, z) < 4.6) return 'road';
   if (h < 1.05) return 'sand';
   return 'grass';
@@ -232,7 +246,7 @@ export function buildGrassMask({ lite = false, avoid = [] } = {}) {
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const x = -SIZE / 2 + ((i + 0.5) / N) * SIZE, z = -SIZE / 2 + ((j + 0.5) / N) * SIZE, h = heightAt(x, z); let m = 0;
     if (h > 1.12) {
-      m = smooth((distToRoads(x, z) - 5.4) / 2.4) * smooth((Math.hypot(x, z) - PLAZA_R - 1.5) / 3) * smooth((Math.hypot(x, z - LOT_Z) - 16) / 2.5) * smooth((h - 1.12) / 0.2);
+      m = smooth((cityOut(x, z) - 1) / 3) * smooth((distToRoads(x, z) - 5.4) / 2.4) * smooth((Math.hypot(x, z) - PLAZA_R - 1.5) / 3) * smooth((Math.hypot(x, z - LOT_Z) - 16) / 2.5) * smooth((h - 1.12) / 0.2);
       for (let k = 0; k < avoid.length && m > 0; k++) { const a = avoid[k]; m *= smooth((Math.hypot(x - a.x, z - a.z) - a.r) / 3.5); }
     }
     const k2 = (j * N + i) * 2; data[k2] = HF(m); data[k2 + 1] = HF(Math.max(0, Math.min(1, (h - lo) / (hi - lo))));

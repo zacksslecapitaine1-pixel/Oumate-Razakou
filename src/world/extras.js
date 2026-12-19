@@ -16,7 +16,8 @@ export function buildCoins({ lite = false } = {}) {
   [0.2, 0.52, 0.86].forEach((k) => pts.push([PIER.x, PIER.z0 + (PIER.z1 - PIER.z0) * k, PIER.y + 1.1]));
   for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + 0.3; pts.push([Math.cos(a) * 21, Math.sin(a) * 21, ROAD_H + 1.1]); }
   for (let i = 0; i < 10; i++) { const p = ringAt((i / 10) * ringLength() + 18, 0); pts.push([p.x, p.z, ROAD_H + 1.2]); }
-  for (let i = 0; i < 8; i++) { const a = ((22.5 + 45 * i + 22.5) * Math.PI) / 180; pts.push([Math.cos(a) * 112, Math.sin(a) * 112, 0]); }
+  for (const x of [-75, 75]) for (const z of [-84, -28, 28, 84]) pts.push([x, z, ROAD_H + 1.2]);
+  for (const [x, z] of [[40, 0], [-40, 0], [110, 0], [-110, 0], [0, -70], [0, 70], [0, 140], [0, 175]]) pts.push([x, z, ROAD_H + 1.2]);
   const rng = mulberry(5); for (let i = 0; i < 5; i++) { const x = -26 + rng() * 52, z = coastR(Math.PI / 2) - 56 + rng() * 22; pts.push([x, z, 0]); }
   const geo = new THREE.CylinderGeometry(0.5, 0.5, 0.1, 40); geo.rotateX(Math.PI / 2); 
   const face = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const gr = g.createRadialGradient(100, 90, 20, 128, 128, 140); gr.addColorStop(0, '#ffe58a'); gr.addColorStop(1, '#d9a328'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
